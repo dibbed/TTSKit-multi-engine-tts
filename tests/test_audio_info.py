@@ -243,22 +243,29 @@ class TestGetAudioInfoFinal:
         """
         import time
 
-        # Test with different data sizes
-        test_sizes = [100, 1000, 10000, 100000]
+        import io
+        import wave
 
-        for size in test_sizes:
-            test_data = b"x" * size
+        # Use actual PCM instead of measuring how long FFmpeg takes to reject
+        # arbitrary bytes. Decoder startup and invalid-input handling are
+        # separate from the metadata path being measured here.
+        for size in [100, 1000, 10000, 100000]:
+            buffer = io.BytesIO()
+            with wave.open(buffer, "wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(2)
+                wav.setframerate(22050)
+                wav.writeframes(b"\x00" * size)
+            test_data = buffer.getvalue()
 
-            start_time = time.time()
+            start_time = time.perf_counter()
             info = self.audio_manager.get_audio_info(test_data)
-            end_time = time.time()
+            analysis_time = time.perf_counter() - start_time
 
-            analysis_time = end_time - start_time
-
-            # Should complete analysis quickly (less than 1 second for any reasonable size)
             assert analysis_time < 1.0, (
                 f"Analysis took too long: {analysis_time:.3f}s for {size} bytes"
             )
-
-            # Verify we got a result
-            assert info["size"] == size
+            assert info["size"] == len(test_data)
+            assert info["format"] == "wav"
+            assert info["sample_rate"] == 22050
+            assert info["duration"] == size / (2 * 22050)

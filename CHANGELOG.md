@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.4
+
+- Lock initial cache index reads to prevent Windows readers blocking atomic replacement.
+- Retry transient access-denied errors during atomic publication.
+- Verify separate-process cache writers and constructor locking in regression tests.
+- Read PCM WAV metadata without a decoder subprocess and benchmark valid audio instead of malformed bytes.
+
 ## 1.1.3
 
 - Serialize disk cache index transactions across independent managers using a file lock, and publish cache files and index via atomic replacement.

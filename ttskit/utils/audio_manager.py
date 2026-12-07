@@ -37,7 +37,16 @@ def _atomic_write(path: Path, data: bytes) -> None:
             temporary.unlink(missing_ok=True)
             raise
     try:
-        os.replace(temporary, path)
+        # Windows can briefly deny replacement when another reader or
+        # antivirus has the destination open. Retry bounded transient errors.
+        for attempt in range(6):
+            try:
+                os.replace(temporary, path)
+                break
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(0.02 * (2 ** attempt))
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -96,7 +105,11 @@ class AudioManager:
 
         Path(self.cache_dir).mkdir(parents=True, exist_ok=True)
 
-        self._load_cache_index()
+        # On Windows even a read handle can prevent atomic replacement.
+        # All index readers, including construction, share the writer lock.
+        if (Path(self.cache_dir) / "cache_index.json").exists():
+            with FileLock(str(Path(self.cache_dir) / ".index.lock"), timeout=10):
+                self._load_cache_index()
 
     def _load_cache_index(self) -> None:
         """Load the cache index from JSON file on disk.
@@ -889,8 +902,30 @@ def get_audio_info(self, audio_data: bytes) -> dict[str, Any]:
         detected_format = "ogg"
     elif audio_data.startswith(b"RIFF"):
         detected_format = "wav"
-    elif audio_data.startswith(b"ftyp"):
+    elif audio_data.startswith(b"ftyp") or audio_data[4:8] == b"ftyp":
         detected_format = "m4a"
+
+    # PCM WAV metadata is already in its header; no decoding or subprocess
+    # startup is needed. Compressed or malformed WAV still uses the fallback.
+    if detected_format == "wav":
+        import io
+        import wave
+
+        try:
+            with wave.open(io.BytesIO(audio_data), "rb") as wav:
+                sample_rate = wav.getframerate()
+                channels = wav.getnchannels()
+                duration = wav.getnframes() / sample_rate
+                return {
+                    "duration": duration,
+                    "sample_rate": sample_rate,
+                    "channels": channels,
+                    "bitrate": max(1, sample_rate * channels * wav.getsampwidth() * 8 // 1000),
+                    "size": len(audio_data),
+                    "format": "wav",
+                }
+        except (wave.Error, EOFError, ZeroDivisionError, ValueError):
+            pass
 
     try:
         import io
