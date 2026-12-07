@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.2
+
+- Require authentication for synthesis and engine discovery whenever API authentication is enabled. Root and public health remain public.
+- Isolate cache entries by voice, format, effects and fallback policy; do not serve expired entries or persist new plaintext request metadata.
+- Honor the global caching switch and serialize SDK cache identities unambiguously.
+- Reject empty or non-byte engine responses and honor disabled router fallback.
+- Use atomic Redis SET with expiration and require explicit dedicated database mode before flushing an unprefixed database.
+- Restore skipped Redis error-contract tests; correct performance mocks so invalid responses cannot count as success.
+- Upgrade GitHub Actions to Node 24 compatible versions and verify Redis against a real Compose service.
+
 ## 1.1.1
 
 - Rename the distribution to `ttskit-multi-engine` to avoid the unrelated PyPI package; keep the Python and CLI names.

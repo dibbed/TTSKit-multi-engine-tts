@@ -28,8 +28,8 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -60,7 +60,7 @@ jobs:
         run: python -m pytest -o addopts= -q -ra --cov=ttskit --cov-report=term-missing --cov-report=xml --junitxml=junit.xml
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: tests-py${{ matrix.python-version }}
           path: |
@@ -72,8 +72,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Build distribution
@@ -93,7 +93,7 @@ jobs:
           ttskit-bot --help
           python -c "from ttskit.audio.pipeline import pipeline; assert not pipeline.is_available()"
       - name: Upload distributions
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: distributions
           path: dist/
@@ -103,8 +103,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Install offline runtime
@@ -133,13 +133,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build and verify local API container
         run: |
           docker compose config --quiet
           docker compose up -d --build --wait --wait-timeout 120 ttskit-api
           curl --fail --silent --show-error http://127.0.0.1:8081/
           docker compose exec -T ttskit-api ttskit --help
+      - name: Verify Redis TTL and namespace isolation
+        run: |
+          docker compose exec -T ttskit-api python - <<'PY'
+          from ttskit.cache.redis import RedisCache
+          from redis import Redis
+          raw = Redis.from_url("redis://redis:6379/0")
+          raw.set("unrelated:sentinel", "keep", ex=60)
+          cache = RedisCache(redis_url="redis://redis:6379/0", key_prefix="ci:tts:")
+          cache.set("example", "value", ttl=30)
+          assert cache.get("example") == "value"
+          assert 0 < cache.ttl("example") <= 30
+          cache.clear()
+          assert not cache.exists("example")
+          assert raw.get("unrelated:sentinel") == b"keep"
+          raw.delete("unrelated:sentinel")
+          PY
       - name: Container logs
         if: failure()
         run: docker compose logs --no-color
