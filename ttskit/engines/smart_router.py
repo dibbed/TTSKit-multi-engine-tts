@@ -8,6 +8,7 @@ import asyncio
 import time
 from typing import Any
 
+from ..config import settings
 from ..exceptions import AllEnginesFailedError, EngineNotFoundError
 from ..utils.logging_config import get_logger
 from .registry import EngineRegistry
@@ -90,9 +91,10 @@ class SmartRouter:
 
         # Candidate engines: selected best engine first, followed by ranked fallbacks
         candidate_engines = [selected_engine]
-        for engine_candidate in self.get_engine_ranking(lang, requirements):
-            if engine_candidate not in candidate_engines:
-                candidate_engines.append(engine_candidate)
+        if settings.fallback_enabled:
+            for engine_candidate in self.get_engine_ranking(lang, requirements):
+                if engine_candidate not in candidate_engines:
+                    candidate_engines.append(engine_candidate)
 
         # Try engines in priority order
         last_error = None
@@ -127,10 +129,9 @@ class SmartRouter:
                     audio = await result
                 else:
                     audio = result
-                # In tests, Mock may leak through; ensure bytes for len(audio) checks
-                if not isinstance(audio, bytes | bytearray):
-                    # Provide a minimal non-empty bytes payload for performance tests
-                    audio = b"audio"
+                if not isinstance(audio, bytes | bytearray) or not audio:
+                    raise ValueError(f"Engine {engine_name} returned invalid or empty audio")
+                audio = bytes(audio)
                 duration = time.time() - start_time
 
                 # Record success metrics

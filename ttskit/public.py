@@ -177,7 +177,7 @@ class TTS:
             Checks cache first; uses SmartRouter for selection; formats via audio_manager.
         """
         cached_audio = None
-        if self.cache_enabled and config.cache:
+        if settings.enable_caching and self.cache_enabled and config.cache:
             cache_key = self._generate_cache_key(config)
             maybe = audio_manager.get_from_cache(cache_key)
             cached_audio = await maybe if hasattr(maybe, "__await__") else maybe
@@ -242,8 +242,8 @@ class TTS:
 
             audio_out = self._bytes_to_audio_out(processed_audio, config.output_format)
 
-            if self.cache_enabled and config.cache:
-                maybe_save = audio_manager.save_to_cache(cache_key, processed_audio)
+            if settings.enable_caching and self.cache_enabled and config.cache:
+                maybe_save = audio_manager.save_to_cache(cache_key, processed_audio, config.output_format)
                 if hasattr(maybe_save, "__await__"):
                     await maybe_save
 
@@ -343,10 +343,13 @@ class TTS:
         """
         import hashlib
 
-        key_data = f"{config.text}|{config.lang}|{config.voice}|{config.engine}|{config.rate}|{config.pitch}|{config.output_format}"
-        # Do not reuse historical cache entries which might have used cloud fallback.
-        if config.engine == "piper" or not settings.fallback_enabled:
-            key_data += "|strict-engine-v1"
+        import json
+
+        key_data = json.dumps(
+            ["sdk-v2", config.text, config.lang, config.voice, config.engine,
+             config.rate, config.pitch, config.output_format, settings.fallback_enabled],
+            ensure_ascii=False, separators=(",", ":"),
+        )
         return hashlib.sha256(key_data.encode()).hexdigest()
 
     def _bytes_to_audio_out(self, audio_data: bytes, format: str) -> AudioOut:

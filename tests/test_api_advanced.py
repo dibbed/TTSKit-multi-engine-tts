@@ -18,6 +18,10 @@ from ttskit.public import AudioOut
 class TestAdvancedSynthesisEndpoints:
     """Advanced tests for synthesis endpoints with edge cases."""
 
+    @pytest.fixture(autouse=True)
+    def explicit_auth_mode(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
+
     def setup_method(self):
         """Setup test client and mocks."""
         self.client = TestClient(app)
@@ -254,6 +258,10 @@ class TestAdvancedSynthesisEndpoints:
 class TestAdvancedEnginesEndpoints:
     """Advanced tests for engines endpoints."""
 
+    @pytest.fixture(autouse=True)
+    def explicit_auth_mode(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
+
     def setup_method(self):
         """Setup test client."""
         self.client = TestClient(app)
@@ -365,6 +373,10 @@ class TestAdvancedEnginesEndpoints:
 class TestAdvancedSystemEndpoints:
     """Advanced tests for system endpoints."""
 
+    @pytest.fixture(autouse=True)
+    def explicit_auth_mode(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", True)
+
     def setup_method(self):
         """Setup test client."""
         self.client = TestClient(app)
@@ -434,6 +446,10 @@ class TestAdvancedSystemEndpoints:
 
 class TestAdvancedAdminEndpoints:
     """Advanced tests for admin endpoints."""
+
+    @pytest.fixture(autouse=True)
+    def explicit_auth_mode(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", True)
 
     def setup_method(self):
         """Setup test client."""
@@ -572,6 +588,10 @@ class TestAdvancedAdminEndpoints:
 class TestAdvancedErrorHandling:
     """Advanced error handling tests."""
 
+    @pytest.fixture(autouse=True)
+    def explicit_auth_mode(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
+
     def setup_method(self):
         """Setup test client."""
         self.client = TestClient(app)
@@ -682,6 +702,10 @@ class TestAdvancedErrorHandling:
 class TestAdvancedAuthentication:
     """Advanced authentication tests."""
 
+    @pytest.fixture(autouse=True)
+    def explicit_auth_mode(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", True)
+
     def setup_method(self):
         """Setup test client."""
         self.client = TestClient(app)
@@ -735,6 +759,10 @@ class TestAdvancedAuthentication:
 
 class TestAdvancedRateLimiting:
     """Advanced rate limiting tests."""
+
+    @pytest.fixture(autouse=True)
+    def explicit_auth_mode(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
 
     def setup_method(self):
         """Setup test client."""
@@ -949,6 +977,10 @@ class TestAdvancedPerformance:
 
 class TestAdvancedIntegration:
     """Advanced integration tests."""
+
+    @pytest.fixture(autouse=True)
+    def explicit_auth_mode(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
 
     def setup_method(self):
         """Setup test client."""

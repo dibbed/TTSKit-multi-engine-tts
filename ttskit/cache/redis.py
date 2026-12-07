@@ -147,7 +147,7 @@ class RedisCache(BaseCache):
 
         Notes:
             Automatically serializes dictionaries and lists to JSON strings.
-            Sets expiration separately from the initial set operation for better testability.
+            Sets value and expiration atomically with Redis SET EX.
             Records an error if no client is available.
         """
         if self._client is None:
@@ -163,9 +163,10 @@ class RedisCache(BaseCache):
 
         full_key = self._format_key(key)
         ttl_to_use = ttl if ttl is not None else self.default_ttl
-        client.set(full_key, value_to_store)
-        if ttl_to_use is not None:
-            client.expire(full_key, ttl_to_use)
+        if ttl_to_use is None:
+            client.set(full_key, value_to_store)
+        else:
+            client.set(full_key, value_to_store, ex=ttl_to_use)
         self._record_set()
 
     def delete(self, key: str) -> bool:
@@ -191,8 +192,10 @@ class RedisCache(BaseCache):
         if self._client is None:
             return
         client = self._get_client()
-        if self.dedicated_db or not self.key_prefix:
+        if self.dedicated_db:
             client.flushdb()
+        elif not self.key_prefix:
+            raise ValueError("Cache clear requires a key prefix or an explicitly dedicated Redis database")
         else:
             pattern = f"{self.key_prefix}*"
             keys_to_delete = []

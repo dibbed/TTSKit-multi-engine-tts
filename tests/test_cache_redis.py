@@ -89,7 +89,8 @@ class TestRedisCache:
 
             cache.set("key1", "value1", ttl=60)
 
-            mock_redis_instance.expire.assert_called_once()
+            mock_redis_instance.set.assert_called_once_with("key1", "value1", ex=60)
+            mock_redis_instance.expire.assert_not_called()
 
     def test_get_nonexistent_key(self, mock_redis):
         """Test getting non-existent key."""
@@ -142,7 +143,7 @@ class TestRedisCache:
             mock_redis_instance.flushdb.return_value = True
             mock_redis_class.from_url.return_value = mock_redis_instance
 
-            cache = RedisCache()
+            cache = RedisCache(dedicated_db=True)
 
             cache.clear()
 
@@ -297,15 +298,33 @@ class TestRedisCache:
 
     def test_redis_connection_error(self):
         """Test handling Redis connection error."""
-        pytest.skip("Redis cache now handles connection errors gracefully")
+        with patch("ttskit.cache.redis.redis.Redis") as factory:
+            client = Mock()
+            client.ping.side_effect = ConnectionError("offline")
+            factory.from_url.return_value = client
+            cache = RedisCache()
+            assert cache.get("missing", "default") == "default"
+            cache.set("key", "value")
+            assert cache.get_stats()["errors"] == 1
+            client.set.assert_not_called()
 
     def test_redis_operation_error(self, mock_redis):
         """Test handling Redis operation error."""
-        pytest.skip("Redis cache now handles operation errors gracefully")
+        with patch("ttskit.cache.redis.redis.Redis") as factory:
+            factory.from_url.return_value = mock_redis
+            cache = RedisCache()
+            mock_redis.set.side_effect = ConnectionError("offline")
+            with pytest.raises(ConnectionError, match="offline"):
+                cache.set("key", "value")
 
     def test_redis_get_error(self, mock_redis):
         """Test handling Redis get error."""
-        pytest.skip("Redis cache now handles get errors gracefully")
+        with patch("ttskit.cache.redis.redis.Redis") as factory:
+            factory.from_url.return_value = mock_redis
+            cache = RedisCache()
+            mock_redis.get.side_effect = ConnectionError("offline")
+            with pytest.raises(ConnectionError, match="offline"):
+                cache.get("key")
 
     def test_redis_delete_error(self, mock_redis):
         """Test handling Redis delete error."""
@@ -319,7 +338,13 @@ class TestRedisCache:
 
     def test_redis_clear_error(self, mock_redis):
         """Test handling Redis clear error."""
-        pytest.skip("Redis cache now handles clear errors gracefully")
+        with patch("ttskit.cache.redis.redis.Redis") as factory:
+            factory.from_url.return_value = mock_redis
+            cache = RedisCache(key_prefix="tts:")
+            mock_redis.scan_iter.side_effect = ConnectionError("offline")
+            cache.clear()
+            mock_redis.flushdb.assert_not_called()
+            mock_redis.delete.assert_not_called()
 
     def test_redis_exists_error(self, mock_redis):
         """Test handling Redis exists error."""
@@ -333,15 +358,29 @@ class TestRedisCache:
 
     def test_redis_keys_error(self, mock_redis):
         """Test handling Redis keys error."""
-        pytest.skip("Redis cache now handles keys errors gracefully")
+        with patch("ttskit.cache.redis.redis.Redis") as factory:
+            factory.from_url.return_value = mock_redis
+            cache = RedisCache(key_prefix="tts:")
+            mock_redis.scan_iter.side_effect = ConnectionError("offline")
+            assert cache.keys() == []
 
     def test_redis_size_error(self, mock_redis):
         """Test handling Redis size error."""
-        pytest.skip("Redis cache now handles size errors gracefully")
+        with patch("ttskit.cache.redis.redis.Redis") as factory:
+            factory.from_url.return_value = mock_redis
+            cache = RedisCache()
+            mock_redis.dbsize.side_effect = ConnectionError("offline")
+            with pytest.raises(ConnectionError, match="offline"):
+                cache.size()
 
     def test_redis_ttl_error(self, mock_redis):
         """Test handling Redis TTL error."""
-        pytest.skip("Redis cache now handles TTL errors gracefully")
+        with patch("ttskit.cache.redis.redis.Redis") as factory:
+            factory.from_url.return_value = mock_redis
+            cache = RedisCache()
+            mock_redis.ttl.side_effect = ConnectionError("offline")
+            with pytest.raises(ConnectionError, match="offline"):
+                cache.ttl("key")
 
     def test_cache_with_special_characters_in_key(self, mock_redis):
         """Test cache with special characters in key."""
@@ -668,9 +707,9 @@ class TestRedisCache:
             cache.set("dict_key", {"a": 1, "b": 2})
 
             mock_redis_instance.set.assert_called_once_with(
-                "dict_key", '{"a": 1, "b": 2}'
+                "dict_key", '{"a": 1, "b": 2}', ex=3600
             )
-            mock_redis_instance.expire.assert_called_once()
+            mock_redis_instance.expire.assert_not_called()
 
     def test_set_with_list_value(self, mock_redis):
         """Test setting list value."""
@@ -685,8 +724,8 @@ class TestRedisCache:
 
             cache.set("list_key", [1, 2, 3])
 
-            mock_redis_instance.set.assert_called_once_with("list_key", "[1, 2, 3]")
-            mock_redis_instance.expire.assert_called_once()
+            mock_redis_instance.set.assert_called_once_with("list_key", "[1, 2, 3]", ex=3600)
+            mock_redis_instance.expire.assert_not_called()
 
     def test_set_with_none_ttl(self, mock_redis):
         """Test setting value with None TTL."""
@@ -701,8 +740,8 @@ class TestRedisCache:
 
             cache.set("key", "value", ttl=None)
 
-            mock_redis_instance.set.assert_called_once_with("key", "value")
-            mock_redis_instance.expire.assert_called_once()
+            mock_redis_instance.set.assert_called_once_with("key", "value", ex=3600)
+            mock_redis_instance.expire.assert_not_called()
 
     def test_set_with_no_client(self, mock_redis):
         """Test setting value when no client available."""

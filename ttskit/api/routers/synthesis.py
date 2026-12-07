@@ -14,7 +14,7 @@ from ...public import TTS, SynthConfig
 from ...utils.logging_config import get_logger
 from ...utils.text import clean_text, get_text_length, normalize_text, remove_emojis
 from ...utils.validate import validate_language_code, validate_user_input
-from ..dependencies import OptionalAuth, RateLimit
+from ..dependencies import RequiredAuth, RateLimit
 
 logger = get_logger(__name__)
 
@@ -173,7 +173,7 @@ def init_tts():
 @router.post("/synth", response_class=StreamingResponse)
 async def synth_audio(
     request: SynthRequest,
-    auth: OptionalAuth,
+    auth: RequiredAuth,
     rate_limit: RateLimit,
     http_request: Request,
 ):
@@ -186,7 +186,7 @@ async def synth_audio(
 
     Args:
         request: SynthRequest object containing text and synthesis parameters.
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
         rate_limit: Rate limiting dependency to control request frequency.
         http_request: FastAPI Request object for accessing request metadata.
 
@@ -270,7 +270,7 @@ async def synth_audio(
 
         # Log successful synthesis
         logger.info(
-            f"Synthesis successful: '{request.text[:50]}...' "
+            f"Synthesis successful: {len(request.text)} characters "
             f"({request.lang}, {request.engine or 'auto'}, {request.format}) "
             f"Duration: {audio_out.duration:.2f}s, Size: {audio_out.size} bytes"
         )
@@ -297,7 +297,7 @@ async def synth_audio(
 @router.post("/synth/batch")
 async def batch_synth_audio(
     request: BatchSynthRequest,
-    auth: OptionalAuth,
+    auth: RequiredAuth,
     rate_limit: RateLimit,
 ):
     """Process multiple texts into audio files in a single request.
@@ -309,7 +309,7 @@ async def batch_synth_audio(
 
     Args:
         request: BatchSynthRequest containing the list of texts and shared synthesis parameters.
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
         rate_limit: Rate limiting dependency to control batch request frequency.
 
     Returns:
@@ -417,7 +417,7 @@ async def batch_synth_audio(
 
 @router.get("/synth/preview")
 async def preview_synthesis(
-    auth: OptionalAuth,
+    auth: RequiredAuth,
     rate_limit: RateLimit,
     text: str = Query(..., description="Text to preview"),
     lang: str = Query(default="en", description="Language code"),
@@ -432,7 +432,7 @@ async def preview_synthesis(
     committing to full synthesis.
 
     Args:
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
         rate_limit: Rate limiting dependency to control preview request frequency.
         text: The text content to analyze and preview. Required for validation.
         lang: Language code for the preview. Defaults to "en" for English.

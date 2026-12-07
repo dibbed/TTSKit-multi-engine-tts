@@ -3,6 +3,8 @@
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from ttskit.cache.redis import RedisCache
 from ttskit.utils.audio_manager import AudioManager
 
@@ -18,7 +20,7 @@ def test_redis_cache_namespacing():
 
         # set formats key
         cache.set("item1", "val1")
-        client.set.assert_called_once_with("tts:ns:item1", "val1")
+        client.set.assert_called_once_with("tts:ns:item1", "val1", ex=3600)
 
         # get formats key
         client.get.return_value = b'"val1"'
@@ -75,3 +77,14 @@ def test_audio_manager_path_traversal_sanitization(tmp_path: Path):
     safe_path = manager._get_cache_path("../../../etc/passwd", format="ogg")
     assert safe_path.name == "passwd.ogg"
     assert safe_path.resolve().is_relative_to(tmp_path.resolve())
+
+
+def test_clear_without_namespace_requires_explicit_dedicated_db():
+    with patch("ttskit.cache.redis.redis.Redis") as factory:
+        client = MagicMock()
+        factory.from_url.return_value = client
+        cache = RedisCache(key_prefix="", dedicated_db=False)
+        with pytest.raises(ValueError, match="key prefix"):
+            cache.clear()
+        client.flushdb.assert_not_called()
+        client.delete.assert_not_called()

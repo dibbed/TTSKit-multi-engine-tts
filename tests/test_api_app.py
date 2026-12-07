@@ -98,6 +98,10 @@ class TestRootEndpoints:
 class TestSynthesisEndpoints:
     """Test synthesis-related endpoints."""
 
+    @pytest.fixture(autouse=True)
+    def development_auth(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
+
     def setup_method(self):
         """Setup test client and mocks."""
         self.client = TestClient(app)
@@ -189,6 +193,10 @@ class TestSynthesisEndpoints:
 
 class TestEnginesEndpoints:
     """Test engines-related endpoints."""
+
+    @pytest.fixture(autouse=True)
+    def development_auth(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
 
     def setup_method(self):
         """Setup test client."""
@@ -633,6 +641,10 @@ class TestErrorHandling:
 class TestRateLimiting:
     """Test rate limiting functionality."""
 
+    @pytest.fixture(autouse=True)
+    def development_auth(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
+
     def setup_method(self):
         """Setup test client."""
         self.client = TestClient(app)
@@ -668,6 +680,10 @@ class TestRateLimiting:
 class TestAuthenticationFlow:
     """Test complete authentication flow."""
 
+    @pytest.fixture(autouse=True)
+    def production_auth(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", True)
+
     def setup_method(self):
         """Setup test client."""
         self.client = TestClient(app)
@@ -681,7 +697,7 @@ class TestAuthenticationFlow:
         assert response.status_code == status.HTTP_200_OK
 
         response = self.client.post("/api/v1/synth", json={"text": "test"})
-        assert response.status_code != status.HTTP_401_UNAUTHORIZED
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     def test_protected_endpoints_require_auth(self):
         """Test that protected endpoints require authentication."""
@@ -749,6 +765,10 @@ class TestOpenAPIDocumentation:
 
 class TestPerformanceAndConcurrency:
     """Test performance and concurrency aspects."""
+
+    @pytest.fixture(autouse=True)
+    def development_auth(self, monkeypatch):
+        monkeypatch.setattr("ttskit.api.dependencies.settings.enable_auth", False)
 
     def setup_method(self):
         """Setup test client."""

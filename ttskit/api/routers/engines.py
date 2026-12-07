@@ -12,7 +12,7 @@ from ...engines.factory import factory as engine_factory
 from ...engines.registry import registry as engine_registry
 from ...public import get_engine_capabilities, get_engines
 from ...utils.logging_config import get_logger
-from ..dependencies import OptionalAuth
+from ..dependencies import RequiredAuth
 
 engine_factory.setup_registry(engine_registry)
 logger = get_logger(__name__)
@@ -68,7 +68,7 @@ class VoiceInfo(BaseModel):
 
 @router.get("/engines", response_model=list[EngineInfo])
 async def list_engines(
-    auth: OptionalAuth,
+    auth: RequiredAuth,
     available_only: bool = Query(
         default=False, description="Show only available engines"
     ),
@@ -79,7 +79,7 @@ async def list_engines(
     helping them choose appropriate engines for their synthesis needs.
 
     Args:
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
         available_only: If true, only returns engines that are currently available
             for use. Defaults to false to show all registered engines.
 
@@ -142,7 +142,7 @@ async def list_engines(
 @router.get("/engines/{engine_name}", response_model=EngineInfo)
 async def get_engine_info(
     engine_name: str,
-    auth: OptionalAuth,
+    auth: RequiredAuth,
 ):
     """Retrieve detailed information about a specific TTS engine.
 
@@ -153,7 +153,7 @@ async def get_engine_info(
     Args:
         engine_name: The unique identifier of the engine to retrieve information for
             (e.g., "piper", "gtts").
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
 
     Returns:
         An EngineInfo object containing the engine's name, current availability status,
@@ -199,7 +199,7 @@ async def get_engine_info(
 @router.get("/engines/{engine_name}/voices", response_model=list[VoiceInfo])
 async def list_engine_voices(
     engine_name: str,
-    auth: OptionalAuth,
+    auth: RequiredAuth,
     language: str | None = Query(default=None, description="Filter by language code"),
 ):
     """Get all available voices for a specific TTS engine.
@@ -211,7 +211,7 @@ async def list_engine_voices(
     Args:
         engine_name: The unique identifier of the engine whose voices to list
             (e.g., "piper", "gtts").
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
         language: Optional language code to filter voices. If provided, only voices
             that support this language will be returned. If None, all voices are included.
 
@@ -270,7 +270,7 @@ async def list_engine_voices(
 
 @router.get("/voices", response_model=list[VoiceInfo])
 async def list_all_voices(
-    auth: OptionalAuth,
+    auth: RequiredAuth,
     engine: str | None = Query(default=None, description="Filter by engine"),
     language: str | None = Query(default=None, description="Filter by language code"),
 ):
@@ -281,7 +281,7 @@ async def list_all_voices(
     voices for their synthesis needs.
 
     Args:
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
         engine: Optional engine name to limit voices to a specific engine. If provided,
             only voices from this engine will be returned. If None, voices from all
             available engines are included.
@@ -339,7 +339,7 @@ async def list_all_voices(
 @router.get("/engines/{engine_name}/test")
 async def test_engine(
     engine_name: str,
-    auth: OptionalAuth,
+    auth: RequiredAuth,
     text: str = Query(default="Hello, world!", description="Test text"),
     language: str = Query(default="en", description="Language code"),
 ):
@@ -352,7 +352,7 @@ async def test_engine(
     Args:
         engine_name: The unique identifier of the engine to test
             (e.g., "piper", "gtts").
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
         text: The text sample to use for testing. Defaults to "Hello, world!"
             to provide consistent, brief testing.
         language: The language code for the test. Defaults to "en" for English.
@@ -428,7 +428,7 @@ async def test_engine(
 
 @router.get("/capabilities")
 async def get_all_capabilities(
-    auth: OptionalAuth,
+    auth: RequiredAuth,
 ):
     """Retrieve comprehensive capabilities information for all TTS engines.
 
@@ -437,7 +437,7 @@ async def get_all_capabilities(
     across the system for planning their TTS workflows.
 
     Args:
-        auth: Optional authentication dependency (required for rate limiting if enabled).
+        auth: Authentication dependency; anonymous access only in development mode.
 
     Returns:
         A dictionary containing detailed capabilities information for all engines,

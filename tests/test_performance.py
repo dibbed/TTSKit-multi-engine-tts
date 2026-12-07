@@ -88,6 +88,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts", "edge"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": Mock(), "edge": Mock()}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         mock_registry.engines["gtts"].is_available.return_value = True
         mock_registry.engines["gtts"].synth_async.return_value = b"audio_data"
@@ -108,16 +109,12 @@ class TestPerformance:
 
         for text, lang in test_requests:
             start_time = time.time()
-            try:
-                audio_data, engine_name = await router.synth_async(text, lang)
-                duration = time.time() - start_time
-                durations.append(duration)
+            audio_data, engine_name = await router.synth_async(text, lang)
+            duration = time.time() - start_time
+            durations.append(duration)
 
-                assert len(audio_data) > 0
-                assert engine_name in ["gtts", "edge"]
-
-            except Exception as e:
-                pytest.skip(f"Router synthesis failed: {e}")
+            assert audio_data == b"audio_data"
+            assert engine_name in ["gtts", "edge"]
 
         avg_duration = statistics.mean(durations)
         min_duration = min(durations)
@@ -142,6 +139,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -189,6 +187,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -224,6 +223,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -268,6 +268,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -295,6 +296,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -503,6 +505,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -551,6 +554,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -585,6 +589,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -635,6 +640,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 
@@ -688,6 +694,7 @@ class TestPerformance:
         mock_registry.get_engines_for_language.return_value = ["gtts"]
         mock_registry.meets_requirements.return_value = True
         mock_registry.engines = {"gtts": mock_engine}
+        mock_registry.get_engine.side_effect = mock_registry.engines.get
 
         router = SmartRouter(mock_registry)
 

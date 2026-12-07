@@ -330,3 +330,7 @@ For security issues or questions:
 ---
 
 **⚠️ Important**: Always keep your API keys secure and never commit them to version control!
+
+## Authentication and cache behavior (1.1.2)
+
+When ENABLE_AUTH is true, the synthesis, preview and engine discovery endpoints require a valid Bearer credential. The root and public health endpoints remain public. Development mode is still intentionally unauthenticated; keep it on localhost. New disk cache entries use versioned parameter-aware identities and omit plaintext request text from their index metadata. Older cache files/index records may still contain previously stored text/audio; clear or remove the old cache if it is no longer needed. Audio itself may contain sensitive speech. Disable caching for sensitive workloads with ENABLE_CACHING=false. Redis clear without a prefix requires explicit dedicated_db=True; do not enable that option on a shared database.

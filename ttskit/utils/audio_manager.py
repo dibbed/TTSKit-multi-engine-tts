@@ -271,23 +271,27 @@ class AudioManager:
             bytes: Raw audio data; empty bytes b"" on generation failure.
 
         Notes:
-            Cache key uses global_cache_key(text, lang, engine or 'auto').
+            Cache identity includes voice, effects, format and fallback policy.
             Supports legacy 2-arg save via _save_to_cache_compat on TypeError.
             Logs debug messages for hit/miss.
             Post-processes if format != 'mp3' and not WAV from Piper.
         """
-        cache_key = global_cache_key(text, lang, engine or "auto")
+        if not settings.enable_caching:
+            return await self._generate_audio(text, lang, engine, voice, effects, format)
+
+        cache_key = global_cache_key(
+            text, lang, engine or "auto",
+            schema="audio-v2", voice=voice, effects=effects,
+            format=format.lower(), fallback_enabled=settings.fallback_enabled,
+        )
 
         self._update_cache_stats(None)
 
-        if (
-            self._is_cache_valid(cache_key)
-            or (Path(self.cache_dir) / f"{cache_key}.ogg").exists()
-        ):
+        data = self.get_from_cache(cache_key)
+        if data:
             logger.debug(f"Cache hit for key: {cache_key}")
             self._update_cache_stats(True)
-            data = self._load_from_cache(cache_key)
-            return data or b""
+            return data
 
         logger.debug(f"Cache miss for key: {cache_key}")
         self._update_cache_stats(False)
@@ -303,7 +307,6 @@ class AudioManager:
                 audio_data,
                 format,
                 {
-                    "text": text,
                     "lang": lang,
                     "engine": engine,
                     "voice": voice,

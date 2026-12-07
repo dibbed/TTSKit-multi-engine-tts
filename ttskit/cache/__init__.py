@@ -17,7 +17,7 @@ from .redis import REDIS_AVAILABLE, RedisCache
 logger = get_logger(__name__)
 
 
-def cache_key(text: str, lang: str, engine: str) -> str:
+def cache_key(text: str, lang: str, engine: str, **parameters: Any) -> str:
     """Create deterministic cache key using SHA256.
 
     Args:
@@ -32,7 +32,8 @@ def cache_key(text: str, lang: str, engine: str) -> str:
         Payload is JSON-serialized dict with keys 't', 'l', 'e' using compact separators.
     """
     payload = json.dumps(
-        {"t": text, "l": lang, "e": engine}, ensure_ascii=False, separators=(",", ":")
+        {"t": text, "l": lang, "e": engine, **({"parameters": parameters} if parameters else {})},
+        ensure_ascii=False, separators=(",", ":"), sort_keys=bool(parameters)
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
