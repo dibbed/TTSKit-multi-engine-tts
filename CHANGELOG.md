@@ -15,3 +15,4 @@
 - Correct Piper output format handling, WAV sample rates, and speech-rate scaling.
 - Add isolated regression checks for the offline synthesis contract.
 - Install SQLAlchemy's asyncio extra to ensure greenlet is present on fresh environments.
+- Test voice discovery, validation and availability with isolated local fixtures rather than bundled weights.

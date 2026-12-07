@@ -1,9 +1,11 @@
 """Tests for Piper TTS engine."""
 
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
+from ttskit.engines import piper_engine
 from ttskit.engines.piper_engine import PIPER_AVAILABLE, PiperEngine
 
 PIPER_MODELS_AVAILABLE = (
@@ -11,6 +13,19 @@ PIPER_MODELS_AVAILABLE = (
     and Path("./models/piper").exists()
     and bool(list(Path("./models/piper").glob("*.onnx")))
 )
+
+
+@pytest.fixture
+def piper_with_voice(tmp_path, monkeypatch):
+    """Exercise voice discovery with a fake model, not downloaded weights."""
+    model = tmp_path / "en_US-test-medium.onnx"
+    model.touch()
+    runtime = Mock()
+    monkeypatch.setattr(piper_engine, "PIPER_AVAILABLE", True)
+    monkeypatch.setattr(piper_engine, "PiperVoice", runtime)
+    engine = PiperEngine(model_path=str(tmp_path))
+    runtime.load.assert_called_once_with(str(model), use_cuda=False)
+    return engine
 
 
 class TestPiperEngine:
@@ -80,14 +95,9 @@ class TestPiperEngine:
 
         assert isinstance(voices, list)
 
-    @pytest.mark.skipif(not PIPER_AVAILABLE, reason="Piper TTS not available")
-    def test_get_supported_languages(self):
-        """Test getting supported languages."""
-        engine = PiperEngine()
-        languages = engine.get_supported_languages()
-
-        assert isinstance(languages, list)
-        assert len(languages) > 0
+    def test_get_supported_languages(self, piper_with_voice):
+        """Only languages of discovered local voices are reported."""
+        assert piper_with_voice.get_supported_languages() == ["en"]
 
     @pytest.mark.skipif(not PIPER_AVAILABLE, reason="Piper TTS not available")
     def test_supports_language(self):
@@ -114,10 +124,9 @@ class TestPiperEngine:
         long_text = "A" * 10000
         assert engine.can_handle_text_length(long_text) is False
 
-    @pytest.mark.skipif(not PIPER_AVAILABLE, reason="Piper TTS not available")
-    def test_validate_input(self):
-        """Test input validation."""
-        engine = PiperEngine()
+    def test_validate_input(self, piper_with_voice):
+        """Validate against the loaded local voice inventory."""
+        engine = piper_with_voice
 
         result = engine.validate_input("Hello", "en")
         assert result is None
@@ -212,12 +221,11 @@ class TestPiperEngine:
 
         assert engine.default_lang == "fa"
 
-    @pytest.mark.skipif(not PIPER_AVAILABLE, reason="Piper TTS not available")
-    def test_engine_availability_check(self):
-        """Test engine availability check."""
-        engine = PiperEngine()
-
-        assert engine.is_available() is True
+    def test_engine_availability_check(self, piper_with_voice, tmp_path):
+        """An installed runtime alone is not a usable local engine."""
+        missing = PiperEngine(model_path=str(tmp_path / "missing"))
+        assert missing.is_available() is False
+        assert piper_with_voice.is_available() is True
 
     @pytest.mark.skipif(not PIPER_AVAILABLE, reason="Piper TTS not available")
     def test_voice_loading(self):
