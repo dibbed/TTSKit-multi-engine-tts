@@ -1,58 +1,55 @@
-version: '3.8'
+x-ttskit: &ttskit
+  build:
+    context: .
+    args:
+      INSTALL_PIPER: "${INSTALL_PIPER:-false}"
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    REDIS_URL: "${TTSKIT_DOCKER_REDIS_URL:-redis://redis:6379/0}"
+    PIPER_MODEL_PATH: /app/models/piper
+  depends_on:
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
 
 services:
   ttskit:
-    build: .
-    ports:
-      - "8080:8080"
-    environment:
-      - BOT_TOKEN=${BOT_TOKEN:-}
-      - TTSKIT_DEFAULT_LANG=${TTSKIT_DEFAULT_LANG:-en}
-      - TTSKIT_CACHE_ENABLED=${TTSKIT_CACHE_ENABLED:-true}
-      - TTSKIT_RATE_LIMITING=${TTSKIT_RATE_LIMITING:-true}
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
-    depends_on:
-      - redis
-    command: ["ttskit", "run-bot"]
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "from ttskit import synth; synth('سلام', 'fa', output_format='ogg')"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+    <<: *ttskit
+    profiles: [bot]
+    command: ["ttskit", "start"]
+    volumes:
+      - bot_data:/app/data
+      - ./models/piper:/app/models/piper:ro
 
   ttskit-api:
-    build: .
+    <<: *ttskit
     ports:
-      - "8081:8080"
-    environment:
-      - TTSKIT_DEFAULT_LANG=${TTSKIT_DEFAULT_LANG:-en}
-      - TTSKIT_CACHE_ENABLED=${TTSKIT_CACHE_ENABLED:-true}
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
-    depends_on:
-      - redis
+      - "127.0.0.1:8081:8080"
     command: ["python", "-m", "uvicorn", "ttskit.api.app:app", "--host", "0.0.0.0", "--port", "8080"]
-    restart: unless-stopped
+    volumes:
+      - api_data:/app/data
+      - ./models/piper:/app/models/piper:ro
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=5).close()"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 30s
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
+  bot_data:
+  api_data:
   redis_data:
