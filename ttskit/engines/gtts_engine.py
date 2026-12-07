@@ -9,6 +9,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 
 from gtts import gTTS
+from gtts.lang import tts_langs
 
 from ..exceptions import TTSKitEngineError
 from ..utils.temp_manager import TempFileManager
@@ -19,21 +20,21 @@ from .base import EngineCapabilities, TTSEngine
 class GTTSEngine(TTSEngine):
     """TTS engine using Google Text-to-Speech (gTTS)."""
 
-    # Language mapping for gTTS
+    # Advertise only languages available in the installed provider catalog.
     LANGUAGE_MAP = {
-        "fa": "fa",  # Persian supported via gTTS community voices
-        "ar": "ar",  # Arabic is supported
-        "en": "en",  # English is supported
-        "es": "es",  # Spanish is supported
-        "fr": "fr",  # French is supported
-        "de": "de",  # German is supported
-        "it": "it",  # Italian is supported
-        "pt": "pt",  # Portuguese is supported
-        "ru": "ru",  # Russian is supported
-        "ja": "ja",  # Japanese is supported
-        "ko": "ko",  # Korean is supported
-        "zh": "zh",  # Chinese is supported
+        language: provider_code
+        for language, provider_code in {
+            "fa": "fa", "ar": "ar", "en": "en", "es": "es", "fr": "fr",
+            "de": "de", "it": "it", "pt": "pt", "ru": "ru", "ja": "ja",
+            "ko": "ko", "zh": "zh-CN",
+        }.items()
+        if provider_code in tts_langs()
     }
+
+    def _provider_language(self, lang):
+        if lang not in self.LANGUAGE_MAP:
+            raise ValueError(f"gTTS does not support language {lang!r}")
+        return self.LANGUAGE_MAP[lang]
 
     def __init__(self, default_lang: str | None = None) -> None:
         """Initialize the engine.
@@ -63,7 +64,7 @@ class GTTSEngine(TTSEngine):
             normalized_text = normalize_text(cleaned_text)
 
             # Map language to gTTS supported language
-            gtts_lang = self.LANGUAGE_MAP.get(lang, "en")
+            gtts_lang = self._provider_language(lang)
 
             temp_manager = TempFileManager(prefix="tts_")
             td = temp_manager.create_temp_dir()
@@ -111,7 +112,7 @@ class GTTSEngine(TTSEngine):
             raise ValueError("gTTS does not support pitch control")
 
         # Map language to gTTS supported language
-        gtts_lang = self.LANGUAGE_MAP.get(lang, "en")
+        gtts_lang = self._provider_language(lang)
 
         # Run in thread pool to avoid blocking
         loop = asyncio.get_running_loop()
@@ -174,8 +175,8 @@ class GTTSEngine(TTSEngine):
         """
         # Provide canonical synthetic voice identifier for gTTS default speaker
         lang = lang or self.default_lang
-        gtts_lang = self.LANGUAGE_MAP.get(lang, "en")
-        return [f"gtts-{gtts_lang}-default"]
+        gtts_lang = self.LANGUAGE_MAP.get(lang)
+        return [f"gtts-{gtts_lang}-default"] if gtts_lang else []
 
     def is_available(self) -> bool:
         """Check if engine is available and ready to use.

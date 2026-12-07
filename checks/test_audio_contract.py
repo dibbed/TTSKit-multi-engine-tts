@@ -27,3 +27,16 @@ async def test_conversion_failure_raises_instead_of_returning_mislabeled_data(tm
     with patch("ttskit.audio.pipeline.pipeline.convert_format", side_effect=RuntimeError("failed")), patch("pydub.AudioSegment.from_file", side_effect=RuntimeError("failed")):
         with pytest.raises(AudioConversionError):
             await manager.process_audio(b"wav", "wav", "ogg")
+
+
+@pytest.mark.asyncio
+async def test_gtts_rejects_unsupported_language_without_provider_request():
+    from ttskit.engines.gtts_engine import GTTSEngine
+    from ttskit.engines.factory import EngineFactory
+    engine = GTTSEngine()
+    assert engine.list_voices("invalid") == []
+    assert EngineFactory().get_engine_capabilities("gtts")["languages"] == engine.get_supported_languages()
+    with patch.object(engine, "_synth_sync") as send:
+        with pytest.raises(ValueError, match="does not support language"):
+            await engine.synth_async("test", lang="invalid")
+        send.assert_not_called()

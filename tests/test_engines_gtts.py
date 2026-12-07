@@ -61,7 +61,8 @@ class TestGTTSEngine:
         engine = GTTSEngine()
 
         assert engine.supports_language("en")
-        assert engine.supports_language("fa")
+        from gtts.lang import tts_langs
+        assert engine.supports_language("fa") == ("fa" in tts_langs())
         assert not engine.supports_language("invalid")
 
     def test_validate_input(self):

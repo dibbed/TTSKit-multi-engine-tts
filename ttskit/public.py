@@ -14,6 +14,7 @@ from .version import __version__
 
 from .config import settings
 from .engines.factory import factory as engine_factory
+from .engines.gtts_engine import GTTSEngine
 from .engines.registry import registry as engine_registry
 from .engines.smart_router import SmartRouter
 from .exceptions import (
@@ -708,7 +709,7 @@ def get_engine_capabilities() -> dict[str, dict[str, Any]]:
     return {
         "gtts": {
             "name": "Google Text-to-Speech",
-            "languages": ["en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "zh"],
+            "languages": list(GTTSEngine.LANGUAGE_MAP),
             "voices": ["default"],
             "features": ["online", "free", "fast"],
             "quality": "good",

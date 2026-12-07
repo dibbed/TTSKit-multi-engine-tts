@@ -43,3 +43,7 @@ No listening study has been completed; performance is not speech quality.
 For online providers, run the existing benchmark only with synthetic text;
 measure network time separately and record errors/unsupported languages.
 Do not compare cloud and offline timings without describing connectivity.
+
+## Online provider smoke check
+
+On the same Windows machine, one synthetic Persian sentence was synthesized by Edge TTS in 1.905 s (3.384 s of audio, 20,304 bytes). This is one network-dependent observation, not a statistically comparable benchmark. The installed gTTS language catalog did not include Persian, so no Persian gTTS request was sent. All four pinned Piper voices passed checksum verification and produced non-empty WAV audio at their expected sample rates.

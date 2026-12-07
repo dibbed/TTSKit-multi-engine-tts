@@ -29,3 +29,5 @@ Installation change: the default package now contains the core SDK/CLI only. Ins
 - Add a real Persian CPU benchmark and documented local audio samples.
 
 - Reject failed conversions instead of returning mislabeled audio; do not route missing explicit local voices online or cache empty synthesis output.
+
+- Derive gTTS language support from the installed provider catalog and reject unsupported requests rather than defaulting to English.
