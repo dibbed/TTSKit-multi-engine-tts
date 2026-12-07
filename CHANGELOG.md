@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Rename the distribution to `dibbed-ttskit` to avoid the unrelated PyPI package; keep the Python and CLI names.
+- Add an explicit, manually triggered Trusted Publishing workflow for verified release assets.
+- Remove four historical ONNX blobs while retaining commit messages, authors, version tags and the current source tree. Commit hashes changed; existing clones should be backed up and re-cloned.
+- Document the maintainer's informal listening feedback and the measured full-clone size.
+
 ## 1.1.0
 
 Installation change: the default package now contains the core SDK/CLI only. Install the relevant extras or `.[all]` to retain the previous full feature set.

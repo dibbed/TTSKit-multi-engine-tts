@@ -14,7 +14,7 @@ TTSKit is a Python speech synthesis toolkit with a common interface for Edge TTS
 
 ## Install
 
-The `ttskit` name on PyPI belongs to an unrelated project. Install this repository from source or its GitHub Release wheel.
+The distribution is named `dibbed-ttskit` (the Python import and command remain `ttskit`). The bare `ttskit` name on PyPI belongs to an unrelated project. Install from source or the [GitHub Release wheel](https://github.com/dibbed/TTSKit-multi-engine-tts/releases/latest). PyPI publication requires the maintainer's Trusted Publisher setup; do not install the unrelated package. Use a clean virtual environment when migrating from older release wheels.
 
 Requires Python 3.11+ and FFmpeg for audio conversion. Install FFmpeg using your system package manager and ensure it is on PATH.
 

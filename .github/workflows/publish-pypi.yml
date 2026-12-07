@@ -1,0 +1,80 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag (v1.1.1 or later)
+        required: true
+        type: string
+      publish:
+        description: Upload to PyPI (enable only after configuring the trusted publisher)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch and verify public release
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,tagName,assets > release.json
+          python - <<'PY'
+          import json, os
+          release = json.load(open("release.json"))
+          tag = os.environ["RELEASE_TAG"]
+          assert release["tagName"] == tag
+          assert not release["isDraft"] and not release["isPrerelease"]
+          version = tag[1:]
+          expected = {f"dibbed_ttskit-{version}-py3-none-any.whl", f"dibbed_ttskit-{version}.tar.gz"}
+          assets = release["assets"]
+          assert {item["name"] for item in assets} == expected
+          assert all(item.get("digest", "").startswith("sha256:") for item in assets)
+          PY
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir dist --pattern '*.whl' --pattern '*.tar.gz'
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          for item in json.load(open("release.json"))["assets"]:
+              with (Path("dist") / item["name"]).open("rb") as stream:
+                  assert "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest() == item["digest"]
+          PY
+          python -m pip install twine
+          python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: inputs.publish
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

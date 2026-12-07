@@ -38,7 +38,7 @@ Ask consenting Persian-speaking reviewers to independently listen to the
 same anonymized, randomized clips. Record pronunciation, naturalness,
 numbers/dates, mixed-language handling and intelligibility on a 1–5 scale,
 plus specific errors. Include reviewer count and aggregate results only.
-No listening study has been completed; performance is not speech quality.
+The maintainer reported that prior listening tests sounded good (2026-12-07). This is informal feedback, not a blinded study or proof of quality for every pinned model revision. Performance is not speech quality.
 
 For online providers, run the existing benchmark only with synthetic text;
 measure network time separately and record errors/unsupported languages.
