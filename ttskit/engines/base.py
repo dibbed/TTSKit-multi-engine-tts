@@ -12,6 +12,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any
 
+from ..version import __version__
+
 from ..metrics.advanced import get_metrics_collector
 from ..utils.performance import get_performance_monitor
 
@@ -383,7 +385,7 @@ class TTSEngine(ABC):
         capabilities = self.get_capabilities()
         return {
             "name": self.__class__.__name__,
-            "version": "1.0.0",
+            "version": __version__,
             "default_lang": self.default_lang,
             "available": self.is_available(),
             "description": self.__class__.__doc__ or "",

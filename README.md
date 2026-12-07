@@ -14,6 +14,8 @@
 
 ## نصب
 
+نام `ttskit` در PyPI متعلق به پروژه دیگری است. برای نصب این پروژه از مخزن GitHub یا فایل Wheel انتشار رسمی استفاده کنید.
+
 پایتون ۳.۱۱ یا جدیدتر و FFmpeg برای تبدیل فرمت صدا لازم است.
 
 ```sh
@@ -26,6 +28,8 @@ ttskit --help
 ```
 
 برای حالت آفلاین، با دستور `python -m pip install -e ".[piper]"` موتور Piper را نصب کنید و [راهنمای مدل‌ها](docs/piper_setup.md) را بخوانید. مدل‌های صوتی دیگر داخل مخزن یا بسته پایتون قرار ندارند.
+
+نصب پایه برای SDK و CLI است. برای API از `.[api]`، برای ربات از `.[aiogram]` (یا `.[pyrogram]`، `.[telethon]`، `.[telebot]`)، برای پردازش پیشرفته از `.[audio]` و برای Redis از `.[redis]` استفاده کنید. نصب کامل: `python -m pip install -e ".[all]"`. کاربران نسخه قدیمی برای حفظ همه قابلیت‌ها از نصب کامل استفاده کنند.
 
 ## نمونه استفاده
 
@@ -79,6 +83,7 @@ python -m pytest -o addopts= -q
 - [تنظیمات](.env.example)
 - [API](docs/api.md)
 - [معماری](docs/architecture.md)
+- [بنچمارک و نمونه صوت فارسی](docs/benchmark-persian.md)
 - [نصب Piper](docs/piper_setup.md)
 - [امکانات پیشرفته](docs/ADVANCED_FEATURES.md)
 - [امنیت](docs/SECURITY.md)

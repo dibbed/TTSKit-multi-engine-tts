@@ -3,6 +3,8 @@
 This module offers a persistent caching solution using Redis, including automatic serialization of common types and built-in statistics. It handles connection issues gracefully by falling back when Redis isn't available.
 """
 
+from __future__ import annotations
+
 from typing import Any
 
 from ..utils.logging_config import get_logger

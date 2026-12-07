@@ -10,11 +10,39 @@ from typing import Any
 
 from ..config import settings
 from ..utils.logging_config import get_logger
-from .aiogram_adapter import AiogramAdapter
 from .base import TelegramAdapter
-from .pyrogram_adapter import PyrogramAdapter
-from .telebot_adapter import TelebotAdapter
-from .telethon_adapter import TelethonAdapter
+
+try:
+    from .aiogram_adapter import AiogramAdapter
+except ModuleNotFoundError as exc:
+    if exc.name != 'aiogram':
+        raise
+    AiogramAdapter = None
+
+try:
+    from .pyrogram_adapter import PyrogramAdapter
+except ModuleNotFoundError as exc:
+    if exc.name != 'pyrogram':
+        raise
+    PyrogramAdapter = None
+except RuntimeError as exc:
+    if "There is no current event loop" not in str(exc):
+        raise
+    PyrogramAdapter = None
+
+try:
+    from .telebot_adapter import TelebotAdapter
+except ModuleNotFoundError as exc:
+    if exc.name != 'telebot':
+        raise
+    TelebotAdapter = None
+
+try:
+    from .telethon_adapter import TelethonAdapter
+except ModuleNotFoundError as exc:
+    if exc.name != 'telethon':
+        raise
+    TelethonAdapter = None
 
 logger = get_logger(__name__)
 
@@ -99,6 +127,9 @@ class AdapterFactory:
                 f"Adapter type '{adapter_type.value}' not supported. Available: {available}"
             )
 
+        if adapters[adapter_type] is None and not self.check_dependencies(adapter_type).get("available"):
+            raise ImportError(f"From the TTSKit checkout, install the adapter with pip install '.[{adapter_type.value}]'")
+
         try:
             if adapter_type in self._adapters_cache:
                 adapter_class = self._adapters_cache[adapter_type]
@@ -167,6 +198,8 @@ class AdapterFactory:
             return None
 
         adapter_class = adapters[adapter_type]
+        if adapter_class is None:
+            return {"type": adapter_type.value, "available": False}
 
         return {
             "type": adapter_type.value,

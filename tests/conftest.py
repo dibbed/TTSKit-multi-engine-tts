@@ -11,6 +11,8 @@ from sqlalchemy.orm import sessionmaker
 
 from ttskit.database.base import Base
 from ttskit.database.models import APIKey, User
+# Initialize legacy adapter imports before asyncio tests close the default loop.
+import ttskit.telegram  # noqa: F401
 
 
 @pytest.fixture(scope="function")

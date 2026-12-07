@@ -5,6 +5,8 @@ import tempfile
 
 import pytest
 
+from ttskit.version import __version__
+
 from ttskit.engines.base import BaseEngine, EngineCapabilities, TTSEngine
 
 
@@ -781,7 +783,7 @@ class TestTTSEngine:
         info = engine.get_info()
 
         assert info["name"] == "ConcreteEngine"
-        assert info["version"] == "1.0.0"
+        assert info["version"] == __version__
         assert info["default_lang"] == "fa"
         assert info["available"] is True
         assert info["description"] == ""

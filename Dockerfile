@@ -12,9 +12,9 @@ COPY ttskit_cli/ ttskit_cli/
 
 ARG INSTALL_PIPER=false
 RUN if [ "$INSTALL_PIPER" = "true" ]; then \
-        python -m pip install --no-cache-dir ".[piper,monitoring]"; \
+        python -m pip install --no-cache-dir ".[piper,api,telegram,audio,redis,monitoring]"; \
     else \
-        python -m pip install --no-cache-dir ".[monitoring]"; \
+        python -m pip install --no-cache-dir ".[api,telegram,audio,redis,monitoring]"; \
     fi
 
 RUN useradd --create-home --shell /bin/bash app \

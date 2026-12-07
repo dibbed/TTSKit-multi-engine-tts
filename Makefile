@@ -17,9 +17,7 @@ install-optional: ## Install optional dependencies
 	pip install -r requirements-optional.txt
 
 install-all: ## Install all dependencies
-	pip install -r requirements.txt
-	pip install -r requirements-dev.txt
-	pip install -r requirements-optional.txt
+	python -m pip install -e ".[all,dev]"
 
 test: ## Run tests
 	python -m pytest tests/ -v --maxfail=10

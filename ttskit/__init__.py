@@ -6,7 +6,6 @@ and applications. It includes multiple TTS engines, smart routing, caching,
 and a unified bot interface for easy integration.
 """
 
-from .bot.unified_bot import UnifiedTTSBot as TTSBot
 from .cache.memory import memory_cache
 from .engines import GTTSEngine, TTSEngine
 from .engines.smart_router import SmartRouter
@@ -23,7 +22,7 @@ from .public import (
 )
 from .utils import parse_lang_and_text, to_opus_ogg, validate_text
 
-__version__ = "1.0.0"
+from .version import __version__
 
 __all__ = [
     "TTSBot",
@@ -44,3 +43,9 @@ __all__ = [
     "get_engines",
     "get_supported_languages",
 ]
+
+def __getattr__(name):
+    if name == "TTSBot":
+        from .bot.unified_bot import UnifiedTTSBot
+        return UnifiedTTSBot
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

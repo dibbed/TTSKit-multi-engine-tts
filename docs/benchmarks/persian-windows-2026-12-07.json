@@ -1,0 +1,246 @@
+{
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cpu_architecture": "AMD64",
+  "logical_cpu_count": 8,
+  "physical_cpu_count": 4,
+  "python": "3.12.8",
+  "piper_version": "1.9.0",
+  "voice": "fa_IR-amir-medium",
+  "voice_revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
+  "model_bytes": 63221984,
+  "load_s": 1.1861767999944277,
+  "initial_rss_bytes": 97394688,
+  "repeats": 3,
+  "rows": [
+    {
+      "case": "short",
+      "repeat": 0,
+      "wall_s": 0.2133555000036722,
+      "audio_s": 3.0998639455782313,
+      "rtf": 0.06882737557176048,
+      "first_chunk_s": 0.09959949999756645,
+      "rss_bytes_after": 345714688,
+      "wav_bytes": 136748
+    },
+    {
+      "case": "short",
+      "repeat": 1,
+      "wall_s": 0.11944940000830684,
+      "audio_s": 2.948934240362812,
+      "rtf": 0.040505955803751936,
+      "first_chunk_s": 0.11211869999533519,
+      "rss_bytes_after": 349401088,
+      "wav_bytes": 130092
+    },
+    {
+      "case": "short",
+      "repeat": 2,
+      "wall_s": 0.11692540001240559,
+      "audio_s": 2.7631746031746034,
+      "rtf": 0.04231560317544549,
+      "first_chunk_s": 0.10676039999816567,
+      "rss_bytes_after": 349413376,
+      "wav_bytes": 121900
+    },
+    {
+      "case": "numbers",
+      "repeat": 0,
+      "wall_s": 0.35448860000178684,
+      "audio_s": 9.1718820861678,
+      "rtf": 0.038649493819419505,
+      "first_chunk_s": 0.2853583999967668,
+      "rss_bytes_after": 482545664,
+      "wav_bytes": 404524
+    },
+    {
+      "case": "numbers",
+      "repeat": 1,
+      "wall_s": 0.3641444000095362,
+      "audio_s": 9.636281179138322,
+      "rtf": 0.037788893167405274,
+      "first_chunk_s": 0.28255789999093395,
+      "rss_bytes_after": 491692032,
+      "wav_bytes": 425004
+    },
+    {
+      "case": "numbers",
+      "repeat": 2,
+      "wall_s": 0.3070343999861507,
+      "audio_s": 8.591383219954649,
+      "rtf": 0.03573748162845557,
+      "first_chunk_s": 0.29713360000459943,
+      "rss_bytes_after": 491732992,
+      "wav_bytes": 378924
+    },
+    {
+      "case": "mixed",
+      "repeat": 0,
+      "wall_s": 0.14256469999963883,
+      "audio_s": 3.5874829931972787,
+      "rtf": 0.039739477586367776,
+      "first_chunk_s": 0.11547419999260455,
+      "rss_bytes_after": 495022080,
+      "wav_bytes": 158252
+    },
+    {
+      "case": "mixed",
+      "repeat": 1,
+      "wall_s": 0.12410719999752473,
+      "audio_s": 3.3668934240362813,
+      "rtf": 0.03686104202512689,
+      "first_chunk_s": 0.11510450000059791,
+      "rss_bytes_after": 495022080,
+      "wav_bytes": 148524
+    },
+    {
+      "case": "mixed",
+      "repeat": 2,
+      "wall_s": 0.14710180000110995,
+      "audio_s": 3.7964625850340137,
+      "rtf": 0.03874706959604925,
+      "first_chunk_s": 0.10553760000038892,
+      "rss_bytes_after": 496799744,
+      "wav_bytes": 167468
+    },
+    {
+      "case": "spacing",
+      "repeat": 0,
+      "wall_s": 0.1622547000006307,
+      "audio_s": 4.493061224489796,
+      "rtf": 0.036112283339529906,
+      "first_chunk_s": 0.1411389999993844,
+      "rss_bytes_after": 498155520,
+      "wav_bytes": 198188
+    },
+    {
+      "case": "spacing",
+      "repeat": 1,
+      "wall_s": 0.14232969998556655,
+      "audio_s": 4.051882086167801,
+      "rtf": 0.03512681192561047,
+      "first_chunk_s": 0.1364614000049187,
+      "rss_bytes_after": 498155520,
+      "wav_bytes": 178732
+    },
+    {
+      "case": "spacing",
+      "repeat": 2,
+      "wall_s": 0.15220459998818114,
+      "audio_s": 4.35374149659864,
+      "rtf": 0.03495949405978535,
+      "first_chunk_s": 0.14908389998890925,
+      "rss_bytes_after": 498155520,
+      "wav_bytes": 192044
+    },
+    {
+      "case": "names",
+      "repeat": 0,
+      "wall_s": 0.129979799996363,
+      "audio_s": 3.7384126984126986,
+      "rtf": 0.034768713484081476,
+      "first_chunk_s": 0.12980310000421014,
+      "rss_bytes_after": 498159616,
+      "wav_bytes": 164908
+    },
+    {
+      "case": "names",
+      "repeat": 1,
+      "wall_s": 0.14131160000397358,
+      "audio_s": 3.622312925170068,
+      "rtf": 0.03901142803595274,
+      "first_chunk_s": 0.12978950000251643,
+      "rss_bytes_after": 498159616,
+      "wav_bytes": 159788
+    },
+    {
+      "case": "names",
+      "repeat": 2,
+      "wall_s": 0.13141229999018833,
+      "audio_s": 3.541043083900227,
+      "rtf": 0.037111183590979153,
+      "first_chunk_s": 0.12808129999029916,
+      "rss_bytes_after": 498163712,
+      "wav_bytes": 156204
+    },
+    {
+      "case": "punctuation",
+      "repeat": 0,
+      "wall_s": 0.1537054999935208,
+      "audio_s": 3.541043083900227,
+      "rtf": 0.0434068426595432,
+      "first_chunk_s": 0.044151100009912625,
+      "rss_bytes_after": 498184192,
+      "wav_bytes": 156204
+    },
+    {
+      "case": "punctuation",
+      "repeat": 1,
+      "wall_s": 0.16666050000640098,
+      "audio_s": 4.539501133786848,
+      "rtf": 0.036713395391835255,
+      "first_chunk_s": 0.03537380001216661,
+      "rss_bytes_after": 498184192,
+      "wav_bytes": 200236
+    },
+    {
+      "case": "punctuation",
+      "repeat": 2,
+      "wall_s": 0.17955670000810642,
+      "audio_s": 4.423401360544218,
+      "rtf": 0.040592450327866084,
+      "first_chunk_s": 0.041529399997671135,
+      "rss_bytes_after": 498192384,
+      "wav_bytes": 195116
+    },
+    {
+      "case": "long",
+      "repeat": 0,
+      "wall_s": 0.7251343999960227,
+      "audio_s": 18.901043083900227,
+      "rtf": 0.03836478213277483,
+      "first_chunk_s": 0.07363100000657141,
+      "rss_bytes_after": 498237440,
+      "wav_bytes": 833580
+    },
+    {
+      "case": "long",
+      "repeat": 1,
+      "wall_s": 0.6820785000018077,
+      "audio_s": 18.274104308390022,
+      "rtf": 0.03732486629665626,
+      "first_chunk_s": 0.07330950000323355,
+      "rss_bytes_after": 499048448,
+      "wav_bytes": 805932
+    },
+    {
+      "case": "long",
+      "repeat": 2,
+      "wall_s": 0.7033754000003682,
+      "audio_s": 18.796553287981858,
+      "rtf": 0.037420445611701186,
+      "first_chunk_s": 0.08544110000366345,
+      "rss_bytes_after": 499879936,
+      "wav_bytes": 828972
+    }
+  ],
+  "conversion": {
+    "mp3": {
+      "wall_s": 0.2970189999905415,
+      "bytes": 76086
+    },
+    "ogg": {
+      "wall_s": 0.15896480000810698,
+      "bytes": 105994
+    }
+  },
+  "median_rtf": 0.037788893167405274,
+  "median_first_chunk_s": 0.11510450000059791,
+  "max_sampled_rss_bytes": 499879936,
+  "notes": [
+    "CPU inference; no external provider",
+    "RSS sampled after each call, not true peak",
+    "First-chunk timing uses upstream Piper stream, not buffered TTSKit API",
+    "First repeat includes first-use overhead; subsequent repeats are warm",
+    "No human quality ratings are implied"
+  ]
+}

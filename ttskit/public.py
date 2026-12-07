@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .version import __version__
+
 from .config import settings
 from .engines.factory import factory as engine_factory
 from .engines.registry import registry as engine_registry
@@ -663,7 +665,7 @@ def get_documentation() -> dict[str, Any]:
     """
     return {
         "name": "TTSKit",
-        "version": "1.0.0",
+        "version": __version__,
         "description": "Multi-engine Text-to-Speech toolkit with Telegram bot support",
         "features": [
             "Multiple TTS engines (gTTS, Edge-TTS, Piper)",
@@ -800,7 +802,7 @@ async def get_health_status() -> dict[str, Any]:
         "overall_status": "healthy" if status["overall"] else "unhealthy",
         "components": status["checks"],
         "details": status["details"],
-        "version": "1.0.0",
+        "version": __version__,
     }
 
 

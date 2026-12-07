@@ -10,3 +10,5 @@ mypy>=1.10.0
 types-requests
 types-redis
 types-aiofiles
+
+onnx>=1.14.0

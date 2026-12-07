@@ -52,3 +52,8 @@ data/*.db
 # Downloaded Piper voice artifacts
 /models/piper/*
 !/models/piper/README.md
+
+# Local verification and benchmark outputs
+/.venv*/
+/.uv-cache/
+/benchmark-results/

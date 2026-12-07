@@ -108,7 +108,7 @@ ffmpeg -version
 
 3. Install the package:
    ```bash
-   pip install -e .
+   pip install -e ".[all]"
    ```
 
 4. Initialize the system (database, migrations, and self-checks):

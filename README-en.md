@@ -14,6 +14,8 @@ TTSKit is a Python speech synthesis toolkit with a common interface for Edge TTS
 
 ## Install
 
+The `ttskit` name on PyPI belongs to an unrelated project. Install this repository from source or its GitHub Release wheel.
+
 Requires Python 3.11+ and FFmpeg for audio conversion. Install FFmpeg using your system package manager and ensure it is on PATH.
 
 ```sh
@@ -26,6 +28,8 @@ ttskit --help
 ```
 
 For offline synthesis: `python -m pip install -e ".[piper]"` and follow the [Piper setup guide](docs/piper_setup.md). Voice weights are not bundled.
+
+The base install is for the SDK and CLI. Use `python -m pip install -e ".[api]"` for the HTTP API, `.[aiogram]` (or `.[pyrogram]`, `.[telethon]`, `.[telebot]`) for the bot, `.[audio]` for advanced processing, and `.[redis]` for Redis. `.[all]` installs the complete runtime. Existing full-install users can use `.[all]` when upgrading.
 
 ## Python and CLI
 
@@ -79,6 +83,7 @@ Edge and gTTS send text to external services. For private or offline text use Pi
 - [Configuration](.env.example)
 - [API reference](docs/api.md)
 - [Architecture](docs/architecture.md)
+- [Persian benchmark and samples](docs/benchmark-persian.md)
 - [Piper setup](docs/piper_setup.md)
 - [Advanced features](docs/ADVANCED_FEATURES.md)
 - [Security](docs/SECURITY.md)

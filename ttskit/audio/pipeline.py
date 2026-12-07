@@ -11,6 +11,8 @@ The module also provides convenience functions and a global pipeline instance
 for easy access to audio processing features throughout the TTSKit ecosystem.
 """
 
+from __future__ import annotations
+
 import asyncio
 import io
 from concurrent.futures import ThreadPoolExecutor

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+Installation change: the default package now contains the core SDK/CLI only. Install the relevant extras or `.[all]` to retain the previous full feature set.
 
 - Remove bundled ONNX voices from the source tree and document explicit downloads.
 - Add an optional Piper runtime extra; online engines do not require ONNX.
@@ -21,3 +23,9 @@
 - Use configured Piper paths for direct factory requests.
 - Add an optional real-voice smoke check and a gated draft-release workflow.
 - Remove unused README/changelog generator scripts.
+
+- Pin Piper model artifacts to an upstream revision with size and SHA-256 checks, staged downloads and cache verification.
+- Split the base install from optional API, Telegram, Redis, Piper and advanced audio extras. Use the all extra to retain the full runtime.
+- Add a real Persian CPU benchmark and documented local audio samples.
+
+- Reject failed conversions instead of returning mislabeled audio; do not route missing explicit local voices online or cache empty synthesis output.

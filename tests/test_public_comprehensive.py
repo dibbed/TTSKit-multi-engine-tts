@@ -7,6 +7,8 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
+from ttskit.version import __version__
+
 from ttskit.exceptions import (
     AllEnginesFailedError,
     EngineNotAvailableError,
@@ -756,7 +758,7 @@ class TestUtilityFunctionsComprehensive:
 
         assert isinstance(doc, dict)
         assert doc["name"] == "TTSKit"
-        assert doc["version"] == "1.0.0"
+        assert doc["version"] == __version__
         assert "features" in doc
         assert "engines" in doc
         assert "telegram_adapters" in doc
@@ -809,7 +811,7 @@ class TestUtilityFunctionsComprehensive:
             assert health["overall_status"] == "healthy"
             assert "components" in health
             assert "details" in health
-            assert health["version"] == "1.0.0"
+            assert health["version"] == __version__
 
     def test_get_rate_limit_info_success(self):
         """Test get_rate_limit_info function with success."""
@@ -1364,7 +1366,7 @@ class TestAdditionalUtilityFunctions:
             assert field in doc
 
         assert doc["name"] == "TTSKit"
-        assert doc["version"] == "1.0.0"
+        assert doc["version"] == __version__
         assert (
             doc["description"]
             == "Multi-engine Text-to-Speech toolkit with Telegram bot support"

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "source": "rhasspy/piper-voices",
+  "revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
+  "voices": {
+    "fa_IR-amir-medium": {
+      "language": "fa_IR",
+      "revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
+      "license_note": "Dataset CC0; model card requires Piper >=1.5",
+      "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/fa/fa_IR/amir/medium/MODEL_CARD",
+      "files": [
+        {
+          "filename": "fa_IR-amir-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx",
+          "size": 63221984,
+          "sha256": "e8c2f4c8381bec787bec81cedf6d0b32ddeb5eaeb136cc1c554014614eefe443"
+        },
+        {
+          "filename": "fa_IR-amir-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx.json",
+          "size": 6067,
+          "sha256": "fd8f253ea8b1233416d13fecc224ac72aede19e6eaf10a8ec9002dae46969130"
+        }
+      ]
+    },
+    "ar_JO-kareem-medium": {
+      "language": "ar_JO",
+      "revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
+      "license_note": "Dataset license: see linked source; redistribution not verified",
+      "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/ar/ar_JO/kareem/medium/MODEL_CARD",
+      "files": [
+        {
+          "filename": "ar_JO-kareem-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
+          "size": 63201294,
+          "sha256": "9e95cab07b679da603bba17c4dec7ab3111320571964ee95c0379603c086491e"
+        },
+        {
+          "filename": "ar_JO-kareem-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json",
+          "size": 5024,
+          "sha256": "ea6d9b9d9076dbdb6bf5c98c6a141ef154959d2359709b37855727964e7d6c4d"
+        }
+      ]
+    },
+    "en_US-lessac-low": {
+      "language": "en_US",
+      "revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
+      "license_note": "Dataset license: see linked source; redistribution not verified",
+      "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/en/en_US/lessac/low/MODEL_CARD",
+      "files": [
+        {
+          "filename": "en_US-lessac-low.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/en/en_US/lessac/low/en_US-lessac-low.onnx",
+          "size": 63201294,
+          "sha256": "f7d01dde371555732c4c314111ac79672b1a5ce2fc19266ab42178fd8df7f375"
+        },
+        {
+          "filename": "en_US-lessac-low.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/en/en_US/lessac/low/en_US-lessac-low.onnx.json",
+          "size": 4882,
+          "sha256": "45754dfdebb3b8661c3fc564713772deec6e064feeb5b4e9594857dc7305193a"
+        }
+      ]
+    },
+    "en_US-lessac-medium": {
+      "language": "en_US",
+      "revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
+      "license_note": "Dataset license: see linked source; redistribution not verified",
+      "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/en/en_US/lessac/medium/MODEL_CARD",
+      "files": [
+        {
+          "filename": "en_US-lessac-medium.onnx",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+          "size": 63201294,
+          "sha256": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f"
+        },
+        {
+          "filename": "en_US-lessac-medium.onnx.json",
+          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+          "size": 4885,
+          "sha256": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0"
+        }
+      ]
+    }
+  }
+}

@@ -8,7 +8,7 @@ From the repository root, with Python 3.11 or newer:
 
 ```sh
 python -m pip install -e ".[piper]"
-python -m piper.download_voices --data-dir models/piper fa_IR-amir-medium en_US-lessac-medium
+python -m ttskit.model_store download fa_IR-amir-medium en_US-lessac-medium
 ```
 
 Use the official [voice catalog](https://huggingface.co/rhasspy/piper-voices) to select additional voices and review their model cards and licenses. Download the matching model and configuration together. For reproducible deployments, retain the upstream revision and checksums of the artifacts you have validated. Models are not distributed under the project's code license by default.
@@ -21,7 +21,7 @@ If the download command cannot reach the catalog, obtain the two files from the 
 PIPER_ENABLED=true
 PIPER_MODEL_PATH=./models/piper/
 PIPER_USE_CUDA=false
-DEFAULT_ENGINE=piper
+TTS_DEFAULT=piper
 TTS_POLICY_FA=piper
 TTS_POLICY_EN=piper
 TTS_POLICY_AR=piper
@@ -52,3 +52,7 @@ Compose mounts the model directory read-only into the container. The image does 
 Existing tracked voice files were removed from the current source tree. Back up any local voice models before updating an older checkout, then restore them to the ignored model directory or download fresh copies. Historical Git objects remain available in the repository; the change does not rewrite history.
 
 If Piper is unavailable, check that the runtime is installed, both files for each voice exist under the configured directory, and the model is compatible with the runtime.
+
+## Verified voice catalog
+
+The packaged [manifest](../ttskit/model_manifest.json) pins the upstream revision, size and SHA-256 for each model and its configuration. Run `python -m ttskit.model_store list` to see the catalog, and `python -m ttskit.model_store verify fa_IR-amir-medium` to verify a local voice without network access. The downloader retries bounded network failures, checks free space, validates staged files, and publishes them with atomic per-file replacements under a per-voice lock. Stop synthesis while repairing an existing voice pair. Custom local models remain supported but are not covered by this manifest. Piper 1.5+ is required for the pinned Persian voice. Dataset license notes are not a grant of model redistribution rights.

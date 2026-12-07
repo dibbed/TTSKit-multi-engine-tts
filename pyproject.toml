@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ttskit"
-version = "1.0.0"
+version = "1.1.0"
 description = "Multi-engine speech synthesis library, CLI, FastAPI service, and Telegram bot"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -28,94 +28,52 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    # Core TTS engines
     "gTTS>=2.5",
     "edge-tts>=6.1",
-
-    # Audio processing
     "pydub>=0.25",
-    "librosa>=0.10.0",
-    "soundfile>=0.12.0",
-    "numpy>=1.24.0",
-
-    # Telegram frameworks
-    "aiogram>=3.0",
-    "pyrogram>=2.0",
-    "telethon>=1.30",
-    "pyTelegramBotAPI>=4.0",
-
-    # Configuration and validation
     "pydantic>=2.0",
     "pydantic-settings>=2.3",
     "python-dotenv>=1.0",
-
-    # Database
-    "sqlalchemy[asyncio]>=2.0.0",
-    "aiosqlite>=0.19.0",
-
-    # CLI and API
     "typer>=0.12",
-    "fastapi>=0.100.0",
-    "uvicorn>=0.20.0",
     "httpx>=0.24.0",
-
-    # Caching and storage
-    "redis>=4.0.0",
-
-    # Utilities
     "requests>=2.28.0",
+    "filelock>=3.13",
     "aiofiles>=23.0.0",
     "psutil>=5.8.0",
-    "asyncio-mqtt>=0.13.0",
 ]
 
 [project.optional-dependencies]
-
-# Offline speech synthesis
-piper = ["piper-tts>=1.3,<2"]
-
-# Audio processing
-audio = ["librosa>=0.10.0", "soundfile>=0.12.0", "numpy>=1.24.0"]
-
-# Caching
+piper = ["piper-tts>=1.5,<2"]
+audio = ["librosa>=0.10.0", "soundfile>=0.12.0", "numpy>=1.24.0", "scipy>=1.10"]
+api = ["fastapi>=0.100.0", "uvicorn>=0.20.0", "sqlalchemy[asyncio]>=2.0.0", "aiosqlite>=0.19.0"]
+aiogram = ["aiogram>=3.0", "sqlalchemy[asyncio]>=2.0.0", "aiosqlite>=0.19.0"]
+pyrogram = ["pyrogram>=2.0", "sqlalchemy[asyncio]>=2.0.0", "aiosqlite>=0.19.0"]
+telethon = ["telethon>=1.30", "sqlalchemy[asyncio]>=2.0.0", "aiosqlite>=0.19.0"]
+telebot = ["pyTelegramBotAPI>=4.0", "sqlalchemy[asyncio]>=2.0.0", "aiosqlite>=0.19.0"]
+telegram = ["aiogram>=3.0", "pyrogram>=2.0", "telethon>=1.30", "pyTelegramBotAPI>=4.0", "sqlalchemy[asyncio]>=2.0.0", "aiosqlite>=0.19.0"]
 redis = ["redis>=4.0.0"]
-
-# Monitoring and metrics
 monitoring = ["prometheus-client>=0.17.0"]
-
-# Development
 dev = [
-    "pytest>=8.0.0",
-    "pytest-cov>=5.0.0",
-    "pytest-asyncio>=0.21.0",
-    "pytest-mock>=3.10.0",
-    "ruff>=0.6.0",
-    "mypy>=1.10.0",
-    "types-requests",
-    "types-redis",
-    "types-aiofiles",
-]
-
-# All supported optional runtime dependencies
-all = [
-    "piper-tts>=1.3,<2",
+    "pytest>=8.0.0", "pytest-cov>=5.0.0", "pytest-asyncio>=0.21.0",
+    "pytest-mock>=3.10.0", "ruff>=0.6.0", "mypy>=1.10.0",
+    "types-requests", "types-redis", "types-aiofiles",
     "onnx>=1.14.0",
-    "onnxruntime>=1.15.0",
-    "librosa>=0.10.0",
-    "soundfile>=0.12.0",
-    "numpy>=1.24.0",
-    "redis>=4.0.0",
-    "prometheus-client>=0.17.0",
 ]
-
-# TTS package (separate optional dependency due to installation issues)
-tts = [
-    "TTS>=0.22.0",
+all = [
+    "piper-tts>=1.5,<2",
+    "librosa>=0.10.0", "soundfile>=0.12.0", "numpy>=1.24.0", "scipy>=1.10",
+    "fastapi>=0.100.0", "uvicorn>=0.20.0", "sqlalchemy[asyncio]>=2.0.0", "aiosqlite>=0.19.0",
+    "aiogram>=3.0", "pyrogram>=2.0", "telethon>=1.30", "pyTelegramBotAPI>=4.0",
+    "redis>=4.0.0", "prometheus-client>=0.17.0",
 ]
+tts = ["TTS>=0.22.0"]
 
 [project.scripts]
 ttskit = "ttskit_cli.main:app"
 ttskit-bot = "ttskit_cli.main:bot_main"
+
+[tool.setuptools.package-data]
+ttskit = ["model_manifest.json"]
 
 [tool.setuptools.packages.find]
 where = ["."]

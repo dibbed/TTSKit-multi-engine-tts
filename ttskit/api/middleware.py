@@ -13,6 +13,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from ..version import __version__
+
 from ..config import settings
 from ..utils.logging_config import get_logger
 
@@ -46,7 +48,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "max-age=31536000; includeSubDomains"
         )
 
-        response.headers["X-API-Version"] = "1.0.0"
+        response.headers["X-API-Version"] = __version__
         response.headers["X-Service"] = "TTSKit"
 
         return response

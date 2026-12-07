@@ -19,6 +19,8 @@ from pydantic_settings import (
     SettingsConfigDict,
 )
 
+from .version import __version__
+
 from .exceptions import ConfigurationError
 
 
@@ -148,7 +150,7 @@ class Settings(BaseSettings):
         default=30, description="Health check timeout in seconds"
     )
 
-    version: str = Field(default="1.0.0", description="Application version")
+    version: str = Field(default=__version__, description="Application version")
 
     cache_enabled: bool = Field(default=True, description="Enable caching")
 
