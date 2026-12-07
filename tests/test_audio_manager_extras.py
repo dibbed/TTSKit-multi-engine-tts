@@ -281,7 +281,7 @@ async def test_generate_audio_awaitable_engine_result(temp_dir: Path):
 
 
 @pytest.mark.asyncio
-async def test_generate_audio_smart_router_tuple_and_audio_data_shortcut(
+async def test_generate_audio_smart_router_tuple_converts_audio(
     temp_dir: Path,
 ):
     m = _make_manager(temp_dir)
@@ -290,11 +290,15 @@ async def test_generate_audio_smart_router_tuple_and_audio_data_shortcut(
         async def synth_async(self, **kwargs):
             return (b"audio_data", "some")
 
-    with patch("ttskit.utils.audio_manager.SmartRouter", return_value=_Router()):
+    with (
+        patch("ttskit.utils.audio_manager.SmartRouter", return_value=_Router()),
+        patch("ttskit.audio.pipeline.pipeline.convert_format", return_value=b"WAV") as convert,
+    ):
         out = await m._generate_audio(
             "t", "en", engine="", voice=None, effects=None, format="wav"
         )
-        assert out == b"audio_data"
+        assert out == b"WAV"
+        convert.assert_called_once_with(b"audio_data", "mp3", "wav")
 
 
 @pytest.mark.asyncio
@@ -451,7 +455,7 @@ def test_cleanup_old_files_stale_index_triggers_save(temp_dir: Path):
 
 
 @pytest.mark.asyncio
-async def test_process_audio_double_fallback_returns_input_for_ogg(temp_dir: Path):
+async def test_process_audio_double_fallback_raises_for_ogg(temp_dir: Path):
     m = _make_manager(temp_dir)
     with (
         patch(
@@ -466,7 +470,9 @@ async def test_process_audio_double_fallback_returns_input_for_ogg(temp_dir: Pat
             "pydub_fail"
         )
         data = b"IN"
-        out = await AudioManager.process_audio(
-            m, data, input_format="mp3", output_format="ogg"
-        )
-        assert out == data
+        from ttskit.exceptions import AudioConversionError
+
+        with pytest.raises(AudioConversionError):
+            await AudioManager.process_audio(
+                m, data, input_format="mp3", output_format="ogg"
+            )

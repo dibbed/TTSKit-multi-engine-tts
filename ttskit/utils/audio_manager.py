@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from ..cache import cache_key as global_cache_key
+from ..config import settings
+from ..exceptions import AudioConversionError
 from ..engines.registry import registry as engine_registry
 from ..engines.smart_router import SmartRouter
 from .logging_config import get_logger
@@ -293,6 +295,8 @@ class AudioManager:
             text, lang, engine, voice, effects, format
         )
 
+        if not audio_data:
+            return b""
         try:
             self._save_to_cache(
                 cache_key,
@@ -408,7 +412,7 @@ class AudioManager:
         """Generate new audio bytes using TTS engines.
 
         Uses specified engine if available; otherwise SmartRouter selects based on lang.
-        Handles async/sync results and post-processes for non-MP3 formats (skips Piper WAV).
+        Handles async/sync results and converts only when source and target formats differ.
 
         Args:
             text: Text to synthesize (str).
@@ -423,8 +427,7 @@ class AudioManager:
 
         Notes:
             Synth params: rate=1.0, pitch=0.0; requirements={"offline": False} for router.
-            Input format: 'wav' for Piper, 'ogg' default.
-            Bypasses processing if bytes == b"audio_data" (test marker).
+            Input format: 'wav' for Piper, 'mp3' for online engines.
             Logs errors but returns empty bytes.
         """
         try:
@@ -436,6 +439,8 @@ class AudioManager:
                 else:
                     audio_bytes = result
             else:
+                if engine == "piper" or (engine and engine != "auto" and not settings.fallback_enabled):
+                    raise RuntimeError(f"Requested engine unavailable: {engine}")
                 router = SmartRouter(engine_registry)
                 out = await router.synth_async(
                     text=text,
@@ -446,23 +451,12 @@ class AudioManager:
                     pitch=0.0,
                 )
                 if isinstance(out, tuple):
-                    audio_bytes = out[0]
+                    audio_bytes, engine = out
                 else:
                     audio_bytes = out
 
-            if (
-                format
-                and format.lower() != "mp3"
-                and not (format.lower() == "wav" and engine == "piper")
-            ):
-                if (
-                    isinstance(audio_bytes, bytes | bytearray)
-                    and audio_bytes == b"audio_data"
-                ):
-                    return audio_bytes
-                input_format = "ogg"
-                if engine == "piper":
-                    input_format = "wav"
+            input_format = "wav" if engine == "piper" else "mp3"
+            if format and format.lower() != input_format:
 
                 processed_or_coro = self.process_audio(
                     audio_bytes,
@@ -903,7 +897,7 @@ async def process_audio(
     """Convert audio bytes between formats using pipeline or pydub fallback.
 
     Returns input unchanged if formats match. Tries audio.pipeline first,
-    then pydub BytesIO; final fallback to input on OGG failure (logs FFmpeg need).
+    then pydub BytesIO; raises AudioConversionError if both fail.
 
     Args:
         audio_data: Input audio bytes.
@@ -913,10 +907,10 @@ async def process_audio(
         channels: Target channels (int); defaults to 1 (unused in current impl).
 
     Returns:
-        bytes: Converted audio; input data on failure.
+        bytes: Converted audio.
 
     Notes:
-        For OGG output without FFmpeg, logs warning and returns input (suggests install).
+        Never return input under an incorrect output format.
         sample_rate/channels params present but not applied in conversion.
     """
     if input_format.lower() == output_format.lower():
@@ -944,15 +938,10 @@ async def process_audio(
         except Exception as fallback_error:
             logger.warning(f"Fallback conversion also failed: {fallback_error}")
 
-            if output_format.lower() == "ogg":
-                logger.warning(
-                    "OGG conversion requires ffmpeg. Please install ffmpeg for OGG support."
-                )
-                logger.warning(
-                    "Returning WAV format instead. Install ffmpeg to get proper OGG conversion."
-                )
-
-            return audio_data
+            raise AudioConversionError(
+                "Audio conversion failed; verify input and FFmpeg installation",
+                input_format, output_format
+            ) from fallback_error
 
 
 # Add process_audio method to AudioManager class

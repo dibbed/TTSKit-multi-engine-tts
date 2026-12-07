@@ -185,7 +185,10 @@ class TestAudioManager:
         mock_engine = Mock()
         mock_engine.synth_async.return_value = b"audio_data"
 
-        with patch("ttskit.utils.audio_manager.engine_registry") as mock_registry:
+        with (
+            patch("ttskit.utils.audio_manager.engine_registry") as mock_registry,
+            patch("ttskit.audio.pipeline.pipeline.convert_format", return_value=b"converted_audio"),
+        ):
             mock_registry.engines = {"gtts": mock_engine}
 
             result = await audio_manager_instance._generate_audio(
@@ -202,7 +205,10 @@ class TestAudioManager:
         mock_engine = Mock()
         mock_engine.synth_async.return_value = b"audio_data"
 
-        with patch("ttskit.utils.audio_manager.engine_registry") as mock_registry:
+        with (
+            patch("ttskit.utils.audio_manager.engine_registry") as mock_registry,
+            patch("ttskit.audio.pipeline.pipeline.convert_format", return_value=b"converted_audio"),
+        ):
             mock_registry.engines = {"gtts": mock_engine}
 
             result = await audio_manager_instance._generate_audio(
