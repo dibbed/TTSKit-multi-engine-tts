@@ -1,6 +1,7 @@
 # TTSKit
 
 [![CI](https://github.com/dibbed/TTSKit-multi-engine-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/dibbed/TTSKit-multi-engine-tts/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/ttskit-multi-engine)](https://pypi.org/project/ttskit-multi-engine/)
 
 [English](README-en.md) · [مستندات API](docs/api.md) · [معماری](docs/architecture.md)
 
@@ -16,22 +17,18 @@
 
 ## نصب
 
-نام بسته برای انتشار `ttskit-multi-engine` است و نام import و فرمان همچنان `ttskit` باقی می‌ماند. نام `ttskit` در PyPI متعلق به پروژه دیگری است. فعلاً از مخزن GitHub یا [فایل Wheel انتشار رسمی](https://github.com/dibbed/TTSKit-multi-engine-tts/releases/latest) نصب کنید. انتشار در PyPI به تنظیم Trusted Publisher توسط نگه‌دارنده نیاز دارد. برای مهاجرت از Wheel قدیمی از محیط مجازی تازه استفاده کنید.
+بسته رسمی از [PyPI](https://pypi.org/project/ttskit-multi-engine/) قابل نصب است. نام import و فرمان همچنان `ttskit` است. نام ساده `ttskit` در PyPI به پروژه دیگری تعلق دارد. برای مهاجرت از Wheel قدیمی از محیط مجازی تازه استفاده کنید.
 
 پایتون ۳.۱۱ یا جدیدتر و FFmpeg برای تبدیل فرمت صدا لازم است.
 
 ```sh
-git clone https://github.com/dibbed/TTSKit-multi-engine-tts.git
-cd TTSKit-multi-engine-tts
-python -m venv .venv
-# Activate the virtual environment before installing.
-python -m pip install -e .
+python -m pip install ttskit-multi-engine
 ttskit --help
 ```
 
-برای حالت آفلاین، با دستور `python -m pip install -e ".[piper]"` موتور Piper را نصب کنید و [راهنمای مدل‌ها](docs/piper_setup.md) را بخوانید. مدل‌های صوتی دیگر داخل مخزن یا بسته پایتون قرار ندارند.
+برای حالت آفلاین، با دستور `python -m pip install "ttskit-multi-engine[piper]"` موتور Piper را نصب کنید و [راهنمای مدل‌ها](docs/piper_setup.md) را بخوانید. مدل‌های صوتی دیگر داخل مخزن یا بسته پایتون قرار ندارند.
 
-نصب پایه برای SDK و CLI است. برای API از `.[api]`، برای ربات از `.[aiogram]` (یا `.[pyrogram]`، `.[telethon]`، `.[telebot]`)، برای پردازش پیشرفته از `.[audio]` و برای Redis از `.[redis]` استفاده کنید. نصب کامل: `python -m pip install -e ".[all]"`. کاربران نسخه قدیمی برای حفظ همه قابلیت‌ها از نصب کامل استفاده کنند.
+نصب پایه برای SDK و CLI است. افزونه‌های `api`، `aiogram`، `pyrogram`، `telethon`، `telebot`، `audio` و `redis` با نام بسته اصلی قابل نصب هستند. نصب کامل: `python -m pip install "ttskit-multi-engine[all]"`.
 
 ## نمونه استفاده
 

@@ -1,6 +1,7 @@
 # TTSKit
 
 [![CI](https://github.com/dibbed/TTSKit-multi-engine-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/dibbed/TTSKit-multi-engine-tts/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/ttskit-multi-engine)](https://pypi.org/project/ttskit-multi-engine/)
 
 [فارسی](README.md) · [API reference](docs/api.md) · [Architecture](docs/architecture.md) · [Security](docs/SECURITY.md)
 
@@ -16,22 +17,18 @@ TTSKit is a Python speech synthesis toolkit with a common interface for Edge TTS
 
 ## Install
 
-The distribution is named `ttskit-multi-engine` (the Python import and command remain `ttskit`). The bare `ttskit` name on PyPI belongs to an unrelated project. Install from source or the [GitHub Release wheel](https://github.com/dibbed/TTSKit-multi-engine-tts/releases/latest). PyPI publication requires the maintainer's Trusted Publisher setup; do not install the unrelated package. Use a clean virtual environment when migrating from older release wheels.
+Install the official [PyPI distribution](https://pypi.org/project/ttskit-multi-engine/). The Python import and CLI remain `ttskit`. The bare PyPI name `ttskit` belongs to an unrelated project. Use a fresh virtual environment when migrating from older release wheels.
 
 Requires Python 3.11+ and FFmpeg for audio conversion. Install FFmpeg using your system package manager and ensure it is on PATH.
 
 ```sh
-git clone https://github.com/dibbed/TTSKit-multi-engine-tts.git
-cd TTSKit-multi-engine-tts
-python -m venv .venv
-# Activate the virtual environment before installing.
-python -m pip install -e .
+python -m pip install ttskit-multi-engine
 ttskit --help
 ```
 
-For offline synthesis: `python -m pip install -e ".[piper]"` and follow the [Piper setup guide](docs/piper_setup.md). Voice weights are not bundled.
+For offline synthesis: `python -m pip install "ttskit-multi-engine[piper]"` and follow the [Piper setup guide](docs/piper_setup.md). Voice weights are not bundled.
 
-The base install is for the SDK and CLI. Use `python -m pip install -e ".[api]"` for the HTTP API, `.[aiogram]` (or `.[pyrogram]`, `.[telethon]`, `.[telebot]`) for the bot, `.[audio]` for advanced processing, and `.[redis]` for Redis. `.[all]` installs the complete runtime. Existing full-install users can use `.[all]` when upgrading.
+The base install is for the SDK and CLI. Use `python -m pip install "ttskit-multi-engine[api]"` for the HTTP API. The extras `aiogram`, `pyrogram`, `telethon`, and `telebot` install the bot adapters; `audio` enables advanced processing and `redis` adds Redis support. Install `ttskit-multi-engine[all]` for the complete runtime.
 
 ## Python and CLI
 
