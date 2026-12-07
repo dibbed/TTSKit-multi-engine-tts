@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3
+
+- Serialize disk cache index transactions across independent managers using a file lock, and publish cache files and index via atomic replacement.
+- Include WAV and MP3 files in disk cache accounting, cleanup and clear operations.
+- Enforce cache capacity after insertion and count cache requests once.
+- Add isolated concurrency, format, capacity and metrics regression tests.
+
 ## 1.1.2
 
 - Require authentication for synthesis and engine discovery whenever API authentication is enabled. Root and public health remain public.

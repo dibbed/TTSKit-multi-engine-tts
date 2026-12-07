@@ -6,10 +6,14 @@ and top-level functions for easy access.
 """
 
 import hashlib
+import os
+from functools import wraps
 import tempfile
 import time
 from pathlib import Path
 from typing import Any
+
+from filelock import FileLock
 
 from ..cache import cache_key as global_cache_key
 from ..config import settings
@@ -19,6 +23,33 @@ from ..engines.smart_router import SmartRouter
 from .logging_config import get_logger
 
 logger = get_logger(__name__)
+
+
+def _atomic_write(path: Path, data: bytes) -> None:
+    """Publish complete files using an atomic same-directory replacement."""
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(data)
+            stream.flush()
+        except BaseException:
+            stream.close()
+            temporary.unlink(missing_ok=True)
+            raise
+    try:
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _locked_cache(method):
+    """Serialize index transactions across threads and processes."""
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with FileLock(str(Path(self.cache_dir) / ".index.lock"), timeout=10):
+            self._load_cache_index()
+            return method(self, *args, **kwargs)
+    return wrapped
 
 
 class AudioManager:
@@ -101,8 +132,7 @@ class AudioManager:
         try:
             import json
 
-            with open(index_file, "w") as f:
-                json.dump(self.cache_index, f, indent=2)
+            _atomic_write(index_file, json.dumps(self.cache_index, indent=2).encode("utf-8"))
         except Exception as e:
             logger.warning(f"Failed to save cache index: {e}")
 
@@ -285,8 +315,6 @@ class AudioManager:
             format=format.lower(), fallback_enabled=settings.fallback_enabled,
         )
 
-        self._update_cache_stats(None)
-
         data = self.get_from_cache(cache_key)
         if data:
             logger.debug(f"Cache hit for key: {cache_key}")
@@ -344,6 +372,7 @@ class AudioManager:
         with open(file_path, "rb") as f:
             return f.read()
 
+    @_locked_cache
     def _save_to_cache(
         self,
         cache_key: str,
@@ -366,11 +395,8 @@ class AudioManager:
             Updates index with size, timestamps, and metadata.
             File saved as {cache_dir}/{key}.{format}.
         """
-        self._cleanup_cache()
-
         file_path = self._get_cache_path(cache_key, format)
-        with open(file_path, "wb") as f:
-            f.write(audio_data)
+        _atomic_write(file_path, audio_data)
 
         self.cache_index[cache_key] = {
             "format": format,
@@ -380,6 +406,7 @@ class AudioManager:
             "metadata": metadata or {"format": format},
         }
 
+        self._cleanup_cache()
         self._save_cache_index()
 
     def _save_to_cache_compat(self, cache_key: str, audio_data: bytes) -> None:
@@ -477,6 +504,7 @@ class AudioManager:
             logger.error(f"Audio generation failed: {e}")
             return b""
 
+    @_locked_cache
     def get_from_cache(self, cache_key: str) -> bytes | None:
         """Retrieve cached audio if valid; returns None if invalid or load fails.
 
@@ -547,12 +575,12 @@ class AudioManager:
     def get_cache_stats(self) -> dict[str, Any]:
         """Get comprehensive cache statistics including disk scan.
 
-        Scans for .ogg files to compute total_files and total_size.
+        Scans supported audio files to compute total_files and total_size.
         Includes in-memory stats and config values.
 
         Returns:
             dict: Stats with keys:
-                - total_files: Count of .ogg files (int).
+                - total_files: Count of audio files (int).
                 - total_size_bytes: Total size in bytes (int).
                 - total_size_mb: Size in MB (float).
                 - max_cache_size: Config limit (int).
@@ -561,9 +589,14 @@ class AudioManager:
                 - hits, misses, total_requests: From cache_stats (int).
                 - hit_rate: Computed percentage (float).
         """
-        ogg_files = list(Path(self.cache_dir).glob("*.ogg"))
-        total_size = sum(p.stat().st_size for p in ogg_files)
-        total_files = len(ogg_files)
+        sizes = []
+        for path in self.get_cache_files():
+            try:
+                sizes.append(path.stat().st_size)
+            except FileNotFoundError:
+                continue
+        total_size = sum(sizes)
+        total_files = len(sizes)
 
         return {
             "total_files": total_files,
@@ -579,20 +612,29 @@ class AudioManager:
         }
 
     def get_cache_size(self) -> int:
-        """Calculate total size of all .ogg files in cache directory.
+        """Calculate total size of all supported audio files in cache directory.
 
         Returns:
             int: Sum of file sizes in bytes.
         """
-        return sum(p.stat().st_size for p in Path(self.cache_dir).glob("*.ogg"))
+        return self.get_cache_stats()["total_size_bytes"]
 
     def get_cache_files(self) -> list[Path]:
-        """List all cached .ogg files as Path objects.
+        """List all cached audio files as Path objects.
 
         Returns:
-            list[Path]: Paths to .ogg files in cache_dir.
+            list[Path]: Paths to audio files in cache_dir.
         """
-        return list(Path(self.cache_dir).glob("*.ogg"))
+        directory = Path(self.cache_dir)
+        files = []
+        for path in directory.iterdir():
+            try:
+                if (path.suffix.lower() in {".ogg", ".mp3", ".wav"}
+                        and path.is_file() and path.resolve().is_relative_to(directory.resolve())):
+                    files.append(path)
+            except OSError:
+                continue
+        return files
 
     def _format_cache_size(self, size_bytes: int) -> str:
         """Convert bytes to human-readable string (B, KB, MB, GB).
@@ -612,17 +654,18 @@ class AudioManager:
         else:
             return f"{size_bytes / (1024 * 1024 * 1024):.1f} GB"
 
+    @_locked_cache
     def clear_cache(self) -> None:
         """Remove all cached files and clear the index safely.
 
-        Deletes all .ogg files in cache_dir within directory boundaries (ignores errors),
+        Deletes all supported audio files in cache_dir within directory boundaries (ignores errors),
         clears cache_index, saves empty index, logs success.
 
         Notes:
             Best-effort deletion; skips on exceptions.
         """
         cache_dir_path = Path(self.cache_dir).resolve()
-        for p in Path(self.cache_dir).glob("*.ogg"):
+        for p in self.get_cache_files():
             try:
                 if not p.resolve().is_relative_to(cache_dir_path):
                     continue
@@ -635,8 +678,9 @@ class AudioManager:
 
         logger.info("Cache cleared")
 
+    @_locked_cache
     def cleanup_old_files(self, max_age_days: int | None = None) -> None:
-        """Remove old cache files beyond age limit (both indexed and loose .ogg files).
+        """Remove old cache files beyond age limit (both indexed and loose audio files).
 
         Computes max_age in seconds; deletes files older than that via mtime.
         Prunes stale index entries and saves updated index.
@@ -655,7 +699,7 @@ class AudioManager:
         cache_dir_path = Path(self.cache_dir).resolve()
 
         deleted_count = 0
-        for p in Path(self.cache_dir).glob("*.ogg"):
+        for p in self.get_cache_files():
             try:
                 if not p.resolve().is_relative_to(cache_dir_path):
                     continue
@@ -737,6 +781,7 @@ class AudioManager:
         """
         return [self.get_file_info(key) for key in self.cache_index.keys()]
 
+    @_locked_cache
     def remove_file(self, cache_key: str) -> bool:
         """Delete a specific cache entry and its file.
 
