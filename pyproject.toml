@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ttskit"
 version = "1.0.0"
-description = "Multi-Engine TTS Bot & Library with Smart Routing, Audio Processing, and Multi-Framework Support"
+description = "Multi-engine speech synthesis library, CLI, FastAPI service, and Telegram bot"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
@@ -37,10 +37,6 @@ dependencies = [
     "librosa>=0.10.0",
     "soundfile>=0.12.0",
     "numpy>=1.24.0",
-
-    # Piper runtime (moved from optional to core)
-    "onnx>=1.14.0",
-    "onnxruntime>=1.15.0",
 
     # Telegram frameworks
     "aiogram>=3.0",
@@ -74,6 +70,9 @@ dependencies = [
 
 [project.optional-dependencies]
 
+# Offline speech synthesis
+piper = ["piper-tts>=1.3,<2"]
+
 # Audio processing
 audio = ["librosa>=0.10.0", "soundfile>=0.12.0", "numpy>=1.24.0"]
 
@@ -96,8 +95,9 @@ dev = [
     "types-aiofiles",
 ]
 
-# All optional dependencies (excluding TTS due to installation issues)
+# All supported optional runtime dependencies
 all = [
+    "piper-tts>=1.3,<2",
     "onnx>=1.14.0",
     "onnxruntime>=1.15.0",
     "librosa>=0.10.0",

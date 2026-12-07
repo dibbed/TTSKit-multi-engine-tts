@@ -1,171 +1,54 @@
-# Piper TTS Setup Guide
+# Piper offline setup
 
-## 📦 Installation
+Piper is an optional engine. The online Edge and gTTS engines do not require ONNX models.
 
-### Basic Installation
+## Install
 
-```bash
-pip install piper-tts
+From the repository root, with Python 3.11 or newer:
+
+```sh
+python -m pip install -e ".[piper]"
+python -m piper.download_voices --data-dir models/piper fa_IR-amir-medium en_US-lessac-medium
 ```
 
-### GPU Support Installation (Optional)
+Use the official [voice catalog](https://huggingface.co/rhasspy/piper-voices) to select additional voices and review their model cards and licenses. Download the matching model and configuration together. For reproducible deployments, retain the upstream revision and checksums of the artifacts you have validated. Models are not distributed under the project's code license by default.
 
-```bash
-# For NVIDIA GPU
-pip install onnxruntime-gpu
+If the download command cannot reach the catalog, obtain the two files from the upstream voice directory on a connected machine and copy them into the model directory. No network is needed for Piper synthesis once the runtime and voices are installed.
 
-# Or for Apple Silicon
-pip install onnxruntime-silicon
-```
+## Configure
 
-## 🔊 Download Voice Models
-
-### Download Persian Model
-
-```bash
-python3 -m piper.download_voices fa_IR-amir-medium --data-dir ./models/piper
-```
-
-### Download English Model
-
-```bash
-python3 -m piper.download_voices en_US-lessac-medium --data-dir ./models/piper
-```
-
-### Download Other Models
-
-```bash
-# Arabic
-python3 -m piper.download_voices ar_SA-hamed-medium --data-dir ./models/piper
-
-# Spanish
-python3 -m piper.download_voices es_ES-elvira-medium --data-dir ./models/piper
-
-# French
-python3 -m piper.download_voices fr_FR-denis-medium --data-dir ./models/piper
-```
-
-## ⚙️ Configuration
-
-### .env File
-
-```bash
-# Piper TTS Configuration
-PIPER_MODEL_PATH=./models/piper
+```dotenv
+PIPER_ENABLED=true
+PIPER_MODEL_PATH=./models/piper/
 PIPER_USE_CUDA=false
-PIPER_USE_MPS=false
+DEFAULT_ENGINE=piper
+TTS_POLICY_FA=piper
+TTS_POLICY_EN=piper
+TTS_POLICY_AR=piper
+FALLBACK_ENABLED=false
 ```
 
-### Directory Structure
+For offline-only operation, explicitly select Piper and disable fallback to network engines. Use the appropriate voice for the language.
 
-```
-ttskit/
-├── models/piper/
-│   ├── fa_IR-amir-medium.onnx
-│   ├── en_US-lessac-medium.onnx
-│   ├── ar_SA-hamed-medium.onnx
-│   └── ...
-├── .env
-└── ...
+```sh
+ttskit synth "سلام دنیا" --lang fa --engine piper --out speech.wav
 ```
 
-## 🚀 Usage
+WAV does not require FFmpeg for direct Piper synthesis; other formats may require it. CPU inference is the default. CUDA requires a compatible runtime, drivers and dependencies; Apple MPS acceleration is not verified by this project.
 
-### Basic Usage
+## Docker
 
-```python
-from ttskit import TTS
+Download voices to `models/piper/` on the host, then set `INSTALL_PIPER=true` before building:
 
-# Create TTS instance
-tts = TTS(default_lang="fa")
-
-# Synthesize text
-audio = await tts.synth_async("Hello, this is a test.")
+```sh
+INSTALL_PIPER=true docker compose build
+docker compose up -d ttskit-api
 ```
 
-### Usage with Custom Settings
+Compose mounts the model directory read-only into the container. The image does not contain voice weights. For local-only synthesis, pass the configuration above in the project's `.env` file before starting Compose.
 
-```python
-from ttskit import TTS, SynthConfig
+## Upgrading an older checkout
 
-# Custom settings
-config = SynthConfig(
-    text="Hello, this is a test.",
-    lang="fa",
-    engine="piper",
-    rate=1.2,  # Speech rate
-    output_format="wav"
-)
+Existing tracked voice files were removed from the current source tree. Back up any local voice models before updating an older checkout, then restore them to the ignored model directory or download fresh copies. Historical Git objects remain available in the repository; the change does not rewrite history.
 
-# Synthesize
-audio = await tts.synth_async(config)
-```
-
-## 🔧 Advanced Configuration
-
-### Enable CUDA
-
-```bash
-# In .env file
-PIPER_USE_CUDA=true
-```
-
-### Enable MPS (Apple Silicon)
-
-```bash
-# In .env file
-PIPER_USE_MPS=true
-```
-
-## 📋 Available Models List
-
-### Persian Models
-
-- `fa_IR-amir-medium` - Medium quality male voice
-- `fa_IR-dilara-medium` - Medium quality female voice
-
-### English Models
-
-- `en_US-lessac-medium` - American male voice
-- `en_US-jenny-medium` - American female voice
-- `en_GB-alan-medium` - British male voice
-
-### Arabic Models
-
-- `ar_SA-hamed-medium` - Arabic male voice
-
-## 🐛 Troubleshooting
-
-### Error "No Piper voices found"
-
-```bash
-# Check if models/piper directory exists
-ls -la ./models/piper/
-
-# Check .onnx files
-ls -la ./models/piper/*.onnx
-```
-
-### CUDA Error
-
-```bash
-# Check CUDA installation
-nvidia-smi
-
-# Reinstall onnxruntime-gpu
-pip uninstall onnxruntime
-pip install onnxruntime-gpu
-```
-
-### Memory Error
-
-```bash
-# Reduce number of loaded models
-# or use smaller models
-```
-
-## 📚 Additional Resources
-
-- [Official Piper TTS Documentation](https://github.com/rhasspy/piper)
-- [Complete Models List](https://huggingface.co/rhasspy/piper-voices)
-- [API Guide](https://github.com/rhasspy/piper/blob/master/python/README.md)
+If Piper is unavailable, check that the runtime is installed, both files for each voice exist under the configured directory, and the model is compatible with the runtime.

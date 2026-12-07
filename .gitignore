@@ -48,3 +48,7 @@ data/*.db
 
 # Docker
 *.pid
+
+# Downloaded Piper voice artifacts
+/models/piper/*
+!/models/piper/README.md
