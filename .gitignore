@@ -57,3 +57,8 @@ data/*.db
 /.venv*/
 /.uv-cache/
 /benchmark-results/
+
+/.quality-voices/
+/quality-results/
+
+/dist-candidate/

@@ -6,7 +6,7 @@ engine management, and utilities into applications, hiding internal details.
 
 import asyncio
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -140,7 +140,11 @@ class TTS:
         cache_enabled: bool = True,
     ):
         self.default_lang = default_lang
-        self.default_engine = default_engine
+        # Honor an explicitly configured local default in all SDK callers,
+        # including CLI and API; keep automatic routing otherwise.
+        self.default_engine = default_engine or (
+            'piper' if settings.default_engine == 'piper' else None
+        )
         self.cache_enabled = cache_enabled
 
         self.router = SmartRouter(engine_registry)
@@ -152,7 +156,7 @@ class TTS:
         """Initialize and register available TTS engines with the factory."""
         try:
             # Register all engines with the factory
-            engine_factory.setup_registry(engine_registry)
+            engine_factory.setup_registry(engine_registry, reuse=True)
             logger.info("Engines registered successfully")
         except Exception as e:
             logger.warning(f"Failed to register some engines: {e}")
@@ -176,14 +180,16 @@ class TTS:
         Notes:
             Checks cache first; uses SmartRouter for selection; formats via audio_manager.
         """
+        if config.engine is None and getattr(self, 'default_engine', None):
+            config = replace(config, engine=self.default_engine)
         cached_audio = None
         if settings.enable_caching and self.cache_enabled and config.cache:
             cache_key = self._generate_cache_key(config)
-            maybe = audio_manager.get_from_cache(cache_key)
+            maybe = await asyncio.to_thread(audio_manager.get_from_cache, cache_key)
             cached_audio = await maybe if hasattr(maybe, "__await__") else maybe
             if cached_audio:
                 logger.info("Using cached audio")
-                return self._bytes_to_audio_out(cached_audio, config.output_format)
+                return await asyncio.to_thread(self._bytes_to_audio_out, cached_audio, config.output_format)
 
         if config.engine:
             engine = engine_factory.get_engine(config.engine)
@@ -240,10 +246,11 @@ class TTS:
                 channels=1,
             )
 
-            audio_out = self._bytes_to_audio_out(processed_audio, config.output_format)
+            audio_out = await asyncio.to_thread(self._bytes_to_audio_out, processed_audio, config.output_format)
+            audio_out.engine = config.engine or next((name for name, candidate in engine_factory.engines.items() if candidate is engine), None)
 
             if settings.enable_caching and self.cache_enabled and config.cache:
-                maybe_save = audio_manager.save_to_cache(cache_key, processed_audio, config.output_format)
+                maybe_save = await asyncio.to_thread(audio_manager.save_to_cache, cache_key, processed_audio, config.output_format)
                 if hasattr(maybe_save, "__await__"):
                     await maybe_save
 
@@ -323,7 +330,9 @@ class TTS:
                     channels=1,
                 )
 
-                return self._bytes_to_audio_out(processed_audio, config.output_format)
+                audio_out = await asyncio.to_thread(self._bytes_to_audio_out, processed_audio, config.output_format)
+                audio_out.engine = engine_name
+                return audio_out
 
             except Exception as e:
                 failed_engines.append(engine_name)
@@ -346,7 +355,7 @@ class TTS:
         import json
 
         key_data = json.dumps(
-            ["sdk-v2", config.text, config.lang, config.voice, config.engine,
+            ["sdk-v3", config.text, config.lang, config.voice, config.engine,
              config.rate, config.pitch, config.output_format, settings.fallback_enabled],
             ensure_ascii=False, separators=(",", ":"),
         )

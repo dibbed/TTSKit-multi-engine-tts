@@ -103,18 +103,22 @@ class TestPublicAPI:
     @pytest.mark.asyncio
     async def test_tts_synth_async_with_voice(self):
         """Test TTS async synthesis with voice."""
+        from pathlib import Path
+        from unittest.mock import AsyncMock
+
         tts = TTS(default_lang="en")
+        config = SynthConfig(text="Hello World", voice="en-US-GuyNeural", engine="edge", rate=1.2, output_format="mp3", cache=False)
 
-        mock_router = Mock()
-        mock_router.synth_async.return_value = (b"audio_data", "gtts")
-        tts.smart_router = mock_router
+        async def save(path):
+            Path(path).write_bytes(b"fake audio data")
 
-        config = SynthConfig(text="Hello World", voice="voice1")
-        result = await tts.synth_async(config)
-
-        assert isinstance(result, AudioOut)
-        assert isinstance(result.data, bytes)
-        assert len(result.data) > 0
+        with patch("ttskit.engines.edge_engine.edge_tts.Communicate") as provider:
+            provider.return_value.save = AsyncMock(side_effect=save)
+            result = await tts.synth_async(config)
+            provider.assert_called_once_with("Hello World", "en-US-GuyNeural", rate="+20%")
+            assert isinstance(result, AudioOut)
+            assert result.data == b"fake audio data"
+            assert result.engine == "edge"
 
     def test_tts_synth_sync(self):
         """Test TTS synchronous synthesis."""

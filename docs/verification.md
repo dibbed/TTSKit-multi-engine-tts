@@ -8,3 +8,12 @@
 - Docker is not installed on the Windows verification machine. CI now runs a real Docker Compose smoke test on Linux.
 - Model rights: refer to the four upstream model cards. No voice weights are redistributed.
 - The maintainer reported satisfactory prior listening tests. This is informal feedback, not a blinded listening study. The benchmark script generates local listening samples.
+
+## 1.1.5 candidate (2026-12-07)
+
+- Windows Python 3.12: the full legacy suite after streaming/cache changes passed 2,147 tests, 61 skipped, zero failures. Subsequent targeted checks of public SDK and bot plus independent checks passed 94 tests (including 52 independent checks); do not add overlapping tests to a total.
+- Native streaming delivered multiple real chunks in all five supported engine/language pairs, with separate first-chunk and completion timing. See [measurements](benchmarks/streaming-20261207.json).
+- The 70 buffered synthesis observations and 35 real samples are recorded in [the engine report](benchmark-engines.md). Private blinded packet generated; no human ratings.
+- Real browser tests generated Persian and English WAV at desktop and mobile viewport widths.
+- New CI install matrix covers Windows, Linux and macOS on Python 3.11 and 3.12. CI completion is independent of the local test results.
+- Live Telegram delivery, human evaluation, output redistribution approval and sustained load validation are not established. See [model and output rights](voice-rights.md).

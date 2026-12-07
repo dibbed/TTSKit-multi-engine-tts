@@ -13,6 +13,7 @@ from ..engines import factory as engines_factory_module
 from ..engines import registry as engines_registry
 from ..engines.smart_router import SmartRouter
 from ..exceptions import AllEnginesFailedError, EngineNotFoundError
+from ..public import SynthConfig, TTS
 from ..telegram.base import TelegramAdapter, TelegramMessage
 from ..telegram.factory import AdapterType
 from ..telegram.factory import factory as adapter_factory
@@ -45,6 +46,7 @@ class UnifiedTTSBot:
         engine_preferences: dict[str, list[str]] | None = None,
         cache_enabled: bool = True,
         audio_processing: bool = True,
+        offline_only: bool | None = None,
     ):
         """
         Initialize the unified bot.
@@ -64,6 +66,7 @@ class UnifiedTTSBot:
         self.engine_preferences = engine_preferences or {}
         self.cache_enabled = cache_enabled
         self.audio_processing = audio_processing
+        self.offline_only = settings.default_engine == "piper" if offline_only is None else offline_only
 
         self.adapter: TelegramAdapter | None = None
         self.smart_router: SmartRouter | None = None
@@ -369,56 +372,67 @@ class UnifiedTTSBot:
                 message.chat_id, t("processing")
             )
 
-            try:
-                get_audio = audio_manager_module.audio_manager.get_audio
-                result = get_audio(text, lang, "smart")
-                if hasattr(result, "__await__"):
-                    audio_data = await result
-                else:
-                    audio_data = result
-                if audio_data:
-                    if self.cache_enabled:
-                        self.stats["cache_hits"] += 1
-                else:
+            if self.offline_only:
+                # The shared smart cache and router are not safe for a local-only
+                # request. Use the explicit Piper SDK route and bypass caching.
+                sdk = TTS(default_engine="piper", cache_enabled=False)
+                output = await sdk.synth_async(
+                    SynthConfig(text, lang=lang, engine="piper", output_format="ogg", cache=False)
+                )
+                audio_data = output.data
+                if not audio_data:
+                    raise RuntimeError("Local-only synthesis returned no audio")
+            else:
+                try:
+                    get_audio = audio_manager_module.audio_manager.get_audio
+                    result = get_audio(text, lang, "smart")
+                    if hasattr(result, "__await__"):
+                        audio_data = await result
+                    else:
+                        audio_data = result
+                    if audio_data:
+                        if self.cache_enabled:
+                            self.stats["cache_hits"] += 1
+                    else:
+                        audio_data = None
+                        if self.cache_enabled:
+                            self.stats["cache_misses"] += 1
+                except Exception as err:
+                    logger.warning("Cache get failed, will synthesize: %s", err)
                     audio_data = None
                     if self.cache_enabled:
                         self.stats["cache_misses"] += 1
-            except Exception as err:
-                logger.warning("Cache get failed, will synthesize: %s", err)
-                audio_data = None
-                if self.cache_enabled:
-                    self.stats["cache_misses"] += 1
 
-            if audio_data is None:
-                try:
-                    synth_result = self.smart_router.synth_async(
-                        text, lang, requirements={"offline": False}
-                    )
-                    if hasattr(synth_result, "__await__"):
-                        audio_data, engine_name = await synth_result
-                    else:
-                        audio_data, engine_name = synth_result
+                if audio_data is None:
+                    try:
+                        synth_result = self.smart_router.synth_async(
+                            text, lang, requirements={"offline": False}
+                        )
+                        if hasattr(synth_result, "__await__"):
+                            audio_data, engine_name = await synth_result
+                        else:
+                            audio_data, engine_name = synth_result
 
-                    if self.cache_enabled:
-                        try:
-                            save_fn = audio_manager_module.audio_manager.get_audio
-                            save_res = save_fn(text, lang, "smart")
-                            if hasattr(save_res, "__await__"):
-                                await save_res
-                        except Exception as err:
-                            logger.debug("Cache save skipped/failed: %s", err)
+                        if self.cache_enabled:
+                            try:
+                                save_fn = audio_manager_module.audio_manager.get_audio
+                                save_res = save_fn(text, lang, "smart")
+                                if hasattr(save_res, "__await__"):
+                                    await save_res
+                            except Exception as err:
+                                logger.debug("Cache save skipped/failed: %s", err)
 
-                except AllEnginesFailedError:
-                    await self.awaitable(self.adapter.send_message)(
-                        message.chat_id,
-                        t("tts_error"),
-                    )
-                    return
-                except EngineNotFoundError:
-                    await self.awaitable(self.adapter.send_message)(
-                        message.chat_id, t("engine_not_found", error=lang)
-                    )
-                    return
+                    except AllEnginesFailedError:
+                        await self.awaitable(self.adapter.send_message)(
+                            message.chat_id,
+                            t("tts_error"),
+                        )
+                        return
+                    except EngineNotFoundError:
+                        await self.awaitable(self.adapter.send_message)(
+                            message.chat_id, t("engine_not_found", error=lang)
+                        )
+                        return
 
             await self.awaitable(self.adapter.send_voice)(
                 message.chat_id,

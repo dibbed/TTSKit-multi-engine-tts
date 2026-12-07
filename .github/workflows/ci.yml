@@ -44,6 +44,10 @@ jobs:
         run: |
           python -m pip check
           python -m compileall -q ttskit ttskit_cli tests
+      - name: Streaming and evaluation source checks
+        run: |
+          python -m ruff check ttskit/streaming.py examples/prepare_listening_study.py examples/verify_streaming.py examples/benchmark_engines.py examples/local_playground.py examples/offline_sdk.py checks/test_streaming.py checks/test_listening_packet.py checks/test_local_playground.py checks/test_quality_regressions.py
+          python -m mypy ttskit/streaming.py --follow-imports=silent
       - name: Offline contract regression checks
         run: python -m pytest -o addopts= -q checks/
       - name: API smoke without provider requests
@@ -97,6 +101,31 @@ jobs:
         with:
           name: distributions
           path: dist/
+
+  sdk-install-matrix:
+    name: SDK install (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install base SDK
+        run: python -m pip install .
+      - name: Verify installed SDK and command line
+        run: |
+          python -m pip check
+          python -m ttskit.model_store list
+          ttskit --help
+          python -c "from ttskit import TTS, SynthConfig; assert SynthConfig('test', engine='piper').engine == 'piper'"
 
   piper-smoke:
     if: github.event_name == 'workflow_dispatch' && inputs.piper_smoke

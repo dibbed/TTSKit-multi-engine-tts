@@ -5,6 +5,7 @@ and cleanup. It includes the AudioManager class for persistent cache management
 and top-level functions for easy access.
 """
 
+import asyncio
 import hashlib
 import os
 from functools import wraps
@@ -324,11 +325,11 @@ class AudioManager:
 
         cache_key = global_cache_key(
             text, lang, engine or "auto",
-            schema="audio-v2", voice=voice, effects=effects,
+            schema="audio-v3", voice=voice, effects=effects,
             format=format.lower(), fallback_enabled=settings.fallback_enabled,
         )
 
-        data = self.get_from_cache(cache_key)
+        data = await asyncio.to_thread(self.get_from_cache, cache_key)
         if data:
             logger.debug(f"Cache hit for key: {cache_key}")
             self._update_cache_stats(True)
@@ -343,7 +344,8 @@ class AudioManager:
         if not audio_data:
             return b""
         try:
-            self._save_to_cache(
+            await asyncio.to_thread(
+                self._save_to_cache,
                 cache_key,
                 audio_data,
                 format,
@@ -355,7 +357,7 @@ class AudioManager:
                 },
             )
         except TypeError:
-            self._save_to_cache_compat(cache_key, audio_data)
+            await asyncio.to_thread(self._save_to_cache_compat, cache_key, audio_data)
 
         return audio_data
 
@@ -998,6 +1000,11 @@ async def process_audio(
     """
     if input_format.lower() == output_format.lower():
         return audio_data
+
+    return await asyncio.to_thread(_convert_audio_sync, audio_data, input_format, output_format)
+
+
+def _convert_audio_sync(audio_data: bytes, input_format: str, output_format: str) -> bytes:
 
     try:
         from ..audio.pipeline import pipeline

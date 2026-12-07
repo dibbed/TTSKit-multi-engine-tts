@@ -74,10 +74,19 @@ class PiperEngine(TTSEngine):
             self._available = False
             return
 
+        from ..model_store import load_manifest, verify_voice
+
+        known_voices = load_manifest()["voices"]
         for voice_file in voice_files:
             try:
                 # Extract voice name from filename (e.g., "fa_IR-amir-medium.onnx")
                 voice_name = voice_file.stem
+
+                # Pinned catalog voices must match both model and configuration.
+                # Explicit user-provided custom voices remain supported, but are unverified.
+                if voice_name in known_voices and not verify_voice(voice_name, self.model_path):
+                    logger.warning(f"Skipping corrupt or incomplete pinned voice: {voice_name}")
+                    continue
 
                 # Load voice model
                 voice = PiperVoice.load(str(voice_file), use_cuda=self.use_cuda)
@@ -110,7 +119,7 @@ class PiperEngine(TTSEngine):
 
         # Find best voice for language
         voice_name = self._find_best_voice(lang)
-        if not voice_name:
+        if not voice_name or not voice_name.startswith(lang.replace("-", "_").split("_")[0] + "_"):
             raise ValueError(f"No Piper voice found for language: {lang}")
 
         # Run synthesis in thread pool if event loop is running, or directly if synchronous
@@ -152,6 +161,8 @@ class PiperEngine(TTSEngine):
             voice_name = voice
         else:
             voice_name = self._find_best_voice(lang)
+            if voice_name and not voice_name.startswith(lang.replace("-", "_").split("_")[0] + "_"):
+                raise ValueError(f"No Piper voice found for language: {lang}")
 
         if not voice_name or voice_name not in self.voices:
             raise ValueError(f"No Piper voice found: {voice_name}")

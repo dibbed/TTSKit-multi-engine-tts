@@ -26,7 +26,7 @@
     "ar_JO-kareem-medium": {
       "language": "ar_JO",
       "revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
-      "license_note": "Dataset license: see linked source; redistribution not verified",
+      "license_note": "Dataset license unresolved; fine-tuned from Lessac medium (Blizzard 2013 research restrictions). Commercial and redistribution rights not established.",
       "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/ar/ar_JO/kareem/medium/MODEL_CARD",
       "files": [
         {
@@ -46,7 +46,7 @@
     "en_US-lessac-low": {
       "language": "en_US",
       "revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
-      "license_note": "Dataset license: see linked source; redistribution not verified",
+      "license_note": "Training dataset: Blizzard 2013 research-only license; commercial and redistribution rights not established. See upstream Piper licensing guidance.",
       "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/en/en_US/lessac/low/MODEL_CARD",
       "files": [
         {
@@ -66,7 +66,7 @@
     "en_US-lessac-medium": {
       "language": "en_US",
       "revision": "b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25",
-      "license_note": "Dataset license: see linked source; redistribution not verified",
+      "license_note": "Training dataset: Blizzard 2013 research-only license; commercial and redistribution rights not established. See upstream Piper licensing guidance.",
       "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25/en/en_US/lessac/medium/MODEL_CARD",
       "files": [
         {

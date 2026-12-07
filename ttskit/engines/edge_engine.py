@@ -7,6 +7,9 @@ It requires the edge-tts package and handles synthesis to MP3 files.
 
 import asyncio
 import os
+import math
+import tempfile
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 from ..exceptions import TTSKitEngineError, TTSKitFileError, TTSKitNetworkError
@@ -137,7 +140,7 @@ class EdgeEngine(TTSEngine):
             lang: Language code (e.g., 'en'). Uses default if None.
             voice: Specific voice name to use. Falls back to language-based selection if None.
             rate: Speech rate multiplier (1.0 is normal; supported via SSML).
-            pitch: Pitch adjustment (0.0 is normal; supported via SSML).
+            pitch: Semitone adjustment; only 0.0 is supported.
 
         Returns:
             Raw audio data as bytes (MP3 format).
@@ -146,29 +149,35 @@ class EdgeEngine(TTSEngine):
             TTSKitEngineError: If synthesis or file handling fails.
 
         Note:
-            Rate and pitch parameters are kept for API compatibility but require SSML for actual support.
-            Returns empty bytes if engine is unavailable.
-            Temporary files are auto-cleaned up after reading.
+            Rate and voice are sent to the provider. Nonzero semitone pitch is rejected.
+            Temporary output is removed even on failure or cancellation.
         """
         lang = lang or self.default_lang
         self.validate_input(text, lang)
 
-        _voice_name = voice or self._pick_voice(lang)
+        voice_name = voice or self._pick_voice(lang)
 
         if not EDGE_AVAILABLE or not self._available:
-            return b""
+            raise TTSKitEngineError("Edge TTS is unavailable", "edge")
+        if not math.isfinite(rate) or rate <= 0:
+            raise ValueError("Rate must be finite and positive")
+        if pitch != 0.0:
+            raise ValueError("Edge's Hz pitch offset is not a semitone control")
 
         try:
-            mp3_path = self.synth_to_mp3(text, lang)
-
-            with open(mp3_path, "rb") as f:
-                data = f.read()
-            try:
-                os.unlink(mp3_path)
-                os.rmdir(os.path.dirname(mp3_path))
-            except Exception as cleanup_error:
-                logger.debug(f"Failed to cleanup temp file: {cleanup_error}")
-            return data
+            # Await the provider directly; never run a blocking executor in the event loop.
+            with tempfile.TemporaryDirectory(prefix="edge_tts_") as directory:
+                path = Path(directory) / "synth.mp3"
+                communicate = edge_tts.Communicate(
+                    text, voice_name, rate=f"{round((rate - 1) * 100):+d}%"
+                )
+                await asyncio.wait_for(
+                    communicate.save(str(path)), timeout=self.save_timeout_seconds
+                )
+                data = await asyncio.to_thread(path.read_bytes)
+                if not data:
+                    raise ValueError("Edge TTS returned empty audio")
+                return data
         except Exception as e:
             raise TTSKitEngineError(f"Edge TTS synthesis failed: {e}", "edge") from e
 
@@ -234,9 +243,9 @@ class EdgeEngine(TTSEngine):
         """
         return EngineCapabilities(
             offline=False,
-            ssml=True,
+            ssml=False,
             rate_control=True,
-            pitch_control=True,
+            pitch_control=False,
             languages=list(VOICE_BY_LANG.keys()),
             voices=list(VOICE_BY_LANG.values()),
             max_text_length=1000,

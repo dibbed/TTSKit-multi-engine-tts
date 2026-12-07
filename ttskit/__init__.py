@@ -22,6 +22,7 @@ from .public import (
 )
 from .utils import parse_lang_and_text, to_opus_ogg, validate_text
 
+from .streaming import SpeechChunk, stream_audio
 from .version import __version__
 
 __all__ = [
@@ -29,6 +30,8 @@ __all__ = [
     "TTS",
     "SynthConfig",
     "AudioOut",
+    "SpeechChunk",
+    "stream_audio",
     "TTSEngine",
     "GTTSEngine",
     "SmartRouter",

@@ -1,0 +1,91 @@
+{
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "scope": "Original synthetic prompts for engineering and blinded listening; no human ratings collected.",
+  "cases": [
+    {
+      "id": "fa-01",
+      "language": "fa",
+      "category": "short",
+      "text": "سلام دنیا، امروز حال شما چطور است؟"
+    },
+    {
+      "id": "fa-02",
+      "language": "fa",
+      "category": "numbers",
+      "text": "قیمت کتاب ۲۵۰٬۰۰۰ تومان است و تخفیف آن ۱۲٫۵ درصد است."
+    },
+    {
+      "id": "fa-03",
+      "language": "fa",
+      "category": "date",
+      "text": "جلسه در تاریخ ۱۴۰۵/۰۹/۱۶ ساعت ۱۲:۳۰ برگزار می‌شود."
+    },
+    {
+      "id": "fa-04",
+      "language": "fa",
+      "category": "abbreviations",
+      "text": "دکتر احمدی درباره حافظه، ADHD و EEG توضیح داد."
+    },
+    {
+      "id": "fa-05",
+      "language": "fa",
+      "category": "mixed",
+      "text": "نسخه Python 3.12 و FastAPI برای API جدید آماده است."
+    },
+    {
+      "id": "fa-06",
+      "language": "fa",
+      "category": "punctuation",
+      "text": "واقعاً؟ بله! گفت: «می‌خواهم کتاب‌های روان‌شناسی را دوباره بخوانم.»"
+    },
+    {
+      "id": "fa-07",
+      "language": "fa",
+      "category": "long",
+      "text": "یادگیری یک فرایند تدریجی است. تجربه، تمرین و بازخورد به ما کمک می‌کنند تا مفاهیم جدید را بهتر بفهمیم. یادگیری یک فرایند تدریجی است. تجربه، تمرین و بازخورد به ما کمک می‌کنند تا مفاهیم جدید را بهتر بفهمیم. یادگیری یک فرایند تدریجی است. تجربه، تمرین و بازخورد به ما کمک می‌کنند تا مفاهیم جدید را بهتر بفهمیم. یادگیری یک فرایند تدریجی است. تجربه، تمرین و بازخورد به ما کمک می‌کنند تا مفاهیم جدید را بهتر بفهمیم."
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "category": "short",
+      "text": "Hello world, how are you today?"
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "category": "numbers",
+      "text": "The book costs 250,000 rials, with a 12.5 percent discount."
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "category": "date",
+      "text": "The meeting is on December 7, 2026, at 12:30 p.m."
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "category": "abbreviations",
+      "text": "Dr. Smith discussed memory, ADHD, and EEG."
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "category": "mixed",
+      "text": "Python 3.12 and FastAPI power the new API. سلام"
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "category": "punctuation",
+      "text": "Really? Yes! She said, \"I want to read the psychology books again.\""
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "category": "long",
+      "text": "Learning is a gradual process. Experience, practice, and feedback help us understand new concepts. Learning is a gradual process. Experience, practice, and feedback help us understand new concepts. Learning is a gradual process. Experience, practice, and feedback help us understand new concepts. Learning is a gradual process. Experience, practice, and feedback help us understand new concepts."
+    }
+  ]
+}

@@ -6,7 +6,7 @@ Just import and use: from ttskit.engines.gtts_engine import GTTSEngine
 
 import asyncio
 import os
-from concurrent.futures import ThreadPoolExecutor
+import io
 
 from gtts import gTTS
 from gtts.lang import tts_langs
@@ -70,7 +70,7 @@ class GTTSEngine(TTSEngine):
             td = temp_manager.create_temp_dir()
             mp3_path = os.path.join(td, "synth.mp3")
 
-            tts = gTTS(text=normalized_text, lang=gtts_lang)
+            tts = gTTS(text=normalized_text, lang=gtts_lang, timeout=(10, 30))
             tts.save(mp3_path)
 
             # File saved successfully
@@ -114,28 +114,18 @@ class GTTSEngine(TTSEngine):
         # Map language to gTTS supported language
         gtts_lang = self._provider_language(lang)
 
-        # Run in thread pool to avoid blocking
-        loop = asyncio.get_running_loop()
-        with ThreadPoolExecutor() as executor:
-            mp3_path = await loop.run_in_executor(
-                executor, self._synth_sync, text, gtts_lang
-            )
+        # Keep network and buffering in the worker. Cancellation does not kill a
+        # running Python thread, but the worker owns its buffer and request timeouts.
+        return await asyncio.to_thread(self._synth_bytes, text, gtts_lang)
 
-        # Read audio data
-        with open(mp3_path, "rb") as f:
-            audio_data = f.read()
-
-        # Cleanup
-        try:
-            os.unlink(mp3_path)
-            os.rmdir(os.path.dirname(mp3_path))
-        except Exception as e:
-            # Log the exception for debugging
-            import logging
-
-            logging.getLogger(__name__).debug(f"Failed to cleanup temp files: {e}")
-
-        return audio_data
+    @staticmethod
+    def _synth_bytes(text: str, lang: str) -> bytes:
+        with io.BytesIO() as output:
+            gTTS(text=text, lang=lang, timeout=(10, 30)).write_to_fp(output)
+            data = output.getvalue()
+            if not data:
+                raise TTSKitEngineError("gTTS returned empty audio", "gtts")
+            return data
 
     def _synth_sync(self, text: str, lang: str) -> str:
         """Synchronous synthesis helper."""
@@ -143,7 +133,7 @@ class GTTSEngine(TTSEngine):
         td = temp_manager.create_temp_dir()
         mp3_path = os.path.join(td, "synth.mp3")
 
-        tts = gTTS(text=text, lang=lang)
+        tts = gTTS(text=text, lang=lang, timeout=(10, 30))
         tts.save(mp3_path)
 
         return mp3_path

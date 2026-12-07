@@ -1,0 +1,55 @@
+{
+  "scope": "One sequential run, Piper Persian includes initial model load; other requests warm. SDK native chunks, not playback latency.",
+  "rows": [
+    {
+      "engine": "piper",
+      "language": "fa",
+      "first_chunk_s": 1.0868333999969764,
+      "complete_s": 1.6519470999992336,
+      "chunks": 8,
+      "duration_s": 15.162630385487528,
+      "bytes": 668672,
+      "format": "pcm_s16le"
+    },
+    {
+      "engine": "piper",
+      "language": "en",
+      "first_chunk_s": 0.041643100001238054,
+      "complete_s": 0.4363002999998571,
+      "chunks": 8,
+      "duration_s": 10.565079365079365,
+      "bytes": 465920,
+      "format": "pcm_s16le"
+    },
+    {
+      "engine": "edge",
+      "language": "fa",
+      "first_chunk_s": 1.5091544999995676,
+      "complete_s": 6.758143200000632,
+      "chunks": 157,
+      "duration_s": 18.816,
+      "bytes": 112896,
+      "format": "mp3"
+    },
+    {
+      "engine": "edge",
+      "language": "en",
+      "first_chunk_s": 1.332608299999265,
+      "complete_s": 3.408124699999462,
+      "chunks": 143,
+      "duration_s": 17.16,
+      "bytes": 102960,
+      "format": "mp3"
+    },
+    {
+      "engine": "gtts",
+      "language": "en",
+      "first_chunk_s": 0.7380811000002723,
+      "complete_s": 4.013294299998961,
+      "chunks": 5,
+      "duration_s": 14.088,
+      "bytes": 112704,
+      "format": "mp3"
+    }
+  ]
+}

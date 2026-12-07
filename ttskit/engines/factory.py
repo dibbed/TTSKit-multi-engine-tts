@@ -7,6 +7,7 @@ all supported TTS engines.
 """
 
 import builtins as _builtins
+from threading import RLock
 from typing import Any
 
 from ..utils.logging_config import get_logger
@@ -39,6 +40,7 @@ class EngineFactory:
         self.engine_classes: dict[str, type[TTSEngine]] = {}
         self.engine_configs: dict[str, dict[str, Any]] = {}
         self.engines: dict[str, TTSEngine] = {}
+        self._instance_lock = RLock()
         self._register_default_engines()
 
     def _register_default_engines(self) -> None:
@@ -68,8 +70,8 @@ class EngineFactory:
                 EdgeEngine,
                 {
                     "offline": False,
-                    "ssml": True,
-                    "rate_control": False,
+                    "ssml": False,
+                    "rate_control": True,
                     "pitch_control": False,
                     "languages": [
                         "en",
@@ -234,7 +236,7 @@ class EngineFactory:
 
         return engines
 
-    def setup_registry(self, registry: EngineRegistry, **kwargs) -> None:
+    def setup_registry(self, registry: EngineRegistry, *, reuse: bool = False, **kwargs) -> None:
         """
         Setup engine registry with all available engines.
 
@@ -253,6 +255,19 @@ class EngineFactory:
                     "use_cuda": settings.piper_use_cuda,
                 }
             )
+
+        if reuse:
+            # SDK instances share engine resources; explicit registry reloads retain
+            # their existing behavior. Do not reset counters for the same instance.
+            with self._instance_lock:
+                for name in self.get_available_engines():
+                    try:
+                        engine = self.get_engine(name, **engine_kwargs)
+                        if engine is not None and registry.get_engine(name) is not engine:
+                            registry.register_engine(name, engine, engine.get_capabilities())
+                    except Exception as exc:
+                        logger.warning(f"Failed to initialize engine {name}: {exc}")
+            return
 
         engines = self.create_all_engines(**engine_kwargs)
 
@@ -317,6 +332,10 @@ class EngineFactory:
         Returns:
             Engine instance or None if not found or creation fails
         """
+        with self._instance_lock:
+            return self._get_engine(name, **kwargs)
+
+    def _get_engine(self, name: str, **kwargs) -> TTSEngine | None:
         if name in self.engines:
             return self.engines[name]
         if name not in self.engine_classes:

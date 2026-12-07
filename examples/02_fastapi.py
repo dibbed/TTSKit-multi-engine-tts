@@ -4,11 +4,6 @@
 This example demonstrates how to create a REST API using TTSKit with FastAPI.
 """
 
-import atexit
-import os
-import shutil
-import tempfile
-
 import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -25,34 +20,7 @@ from ttskit.exceptions import (
 )
 
 
-def cleanup_temp_files():
-    """Cleans up temporary files created during TTSKit execution.
-
-    Removes all temporary files and directories matching the ttskit pattern
-    from the system temp directory. Ignores cleanup errors gracefully.
-    """
-    try:
-        temp_dir = tempfile.gettempdir()
-        ttskit_temp_pattern = f"{temp_dir}/ttskit_*"
-
-        import glob
-
-        temp_files = glob.glob(ttskit_temp_pattern)
-        for temp_file in temp_files:
-            try:
-                if os.path.isfile(temp_file):
-                    os.unlink(temp_file)
-                elif os.path.isdir(temp_file):
-                    shutil.rmtree(temp_file)
-            except Exception:
-                pass
-
-        print("🧹 Cleaned up temporary files")
-    except Exception as e:
-        print(f"⚠️ Cleanup warning: {e}")
-
-
-atexit.register(cleanup_temp_files)
+# The engine owns its temporary resources; do not remove shared temp files.
 
 
 class SynthesisRequest(BaseModel):
@@ -592,7 +560,7 @@ def main():
     try:
         uvicorn.run(
             simple_app,
-            host=getattr(settings, "api_host", "127.0.0.1"),
+            host="127.0.0.1",
             port=getattr(settings, "api_port", 8000),
             log_level="info",
             access_log=True,

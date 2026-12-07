@@ -103,26 +103,21 @@ class TestGTTSEngine:
         """Test async synthesis."""
         engine = GTTSEngine()
 
-        with patch.object(engine, "synth_to_mp3") as mock_synth:
-            mock_synth.return_value = "/tmp/test.mp3"
-
-            with patch("builtins.open", mock_open(b"fake audio data")):
-                result = await engine.synth_async("Hello world", "en")
-
-                assert isinstance(result, bytes)
-                assert len(result) > 0
+        with patch("ttskit.engines.gtts_engine.gTTS") as provider:
+            provider.return_value.write_to_fp.side_effect = lambda fp: fp.write(b"fake audio data")
+            result = await engine.synth_async("Hello world", "en")
+            assert result == b"fake audio data"
+            provider.assert_called_once_with(text="Hello world", lang="en", timeout=(10, 30))
+            provider.return_value.write_to_fp.assert_called_once()
 
     def test_synth_roadmap_signature(self):
-        """Test roadmap synth method signature."""
+        """Test the synchronous compatibility wrapper using the bytes provider."""
         engine = GTTSEngine()
-
-        with patch.object(engine, "synth_to_mp3") as mock_synth:
-            mock_synth.return_value = "/tmp/test.mp3"
-
-            with patch("builtins.open", mock_open(b"fake audio data")):
-                result = engine.synth("Hello world", "en", "default", "1.0", "0.0")
-
-                assert isinstance(result, bytes)
+        with patch("ttskit.engines.gtts_engine.gTTS") as provider:
+            provider.return_value.write_to_fp.side_effect = lambda fp: fp.write(b"fake audio data")
+            result = engine.synth("Hello world", "en", "default", "1.0", "0.0")
+            assert result == b"fake audio data"
+            provider.return_value.write_to_fp.assert_called_once()
 
     def test_get_info(self):
         """Test engine info."""
