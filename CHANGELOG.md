@@ -4,7 +4,7 @@
 
 - Fix Edge async voice/rate forwarding and temporary output cleanup; reject unsupported semitone pitch rather than silently ignoring it.
 - Generate gTTS async audio in a worker-owned buffer with connect/read timeouts.
-- Respect the SDK default engine and preserve explicit local-only routing.
+- Respect the SDK default engine and preserve explicit local-only routing. Preserve explicit empty-string initialization for compatibility.
 - Reuse SDK engine instances and verify pinned local voices before loading.
 - Add native pull-driven PCM/MP3 streaming with explicit engine selection and fail-closed offline mode.
 - Move disk cache and audio conversion work outside the event loop.

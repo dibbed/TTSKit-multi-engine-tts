@@ -142,7 +142,7 @@ class TTS:
         self.default_lang = default_lang
         # Honor an explicitly configured local default in all SDK callers,
         # including CLI and API; keep automatic routing otherwise.
-        self.default_engine = default_engine or (
+        self.default_engine = default_engine if default_engine is not None else (
             'piper' if settings.default_engine == 'piper' else None
         )
         self.cache_enabled = cache_enabled
