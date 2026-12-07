@@ -30,7 +30,7 @@ fastapi>=0.100.0
 uvicorn>=0.20.0
 
 # Database
-SQLAlchemy>=2.0.0
+SQLAlchemy[asyncio]>=2.0.0
 aiosqlite>=0.19.0
 
 # Caching and storage

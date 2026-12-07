@@ -50,7 +50,7 @@ dependencies = [
     "python-dotenv>=1.0",
 
     # Database
-    "sqlalchemy>=2.0.0",
+    "sqlalchemy[asyncio]>=2.0.0",
     "aiosqlite>=0.19.0",
 
     # CLI and API
