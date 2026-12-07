@@ -3,9 +3,20 @@
 [![CI](https://github.com/dibbed/TTSKit-multi-engine-tts/actions/workflows/ci.yml/badge.svg)](https://github.com/dibbed/TTSKit-multi-engine-tts/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/ttskit-multi-engine)](https://pypi.org/project/ttskit-multi-engine/)
 
-[فارسی](README.md) · [API reference](docs/api.md) · [Architecture](docs/architecture.md) · [Security](docs/SECURITY.md)
+[فارسی](README.fa.md) · [API reference](docs/api.md) · [Architecture](docs/architecture.md) · [Security](docs/SECURITY.md)
 
-TTSKit is a Python speech synthesis toolkit with a common interface for Edge TTS, gTTS and local Piper voices. It provides a Python API, a CLI, a FastAPI service and Telegram adapters, with an emphasis on Persian text and voices.
+Generate Persian or multilingual speech from one Python API or CLI. Choose online Edge TTS / gTTS or local Piper; HTTP and Telegram integrations are optional. Language availability varies by engine.
+
+```bash
+python -m pip install ttskit-multi-engine
+ttskit synth "Hello world" --lang en --engine edge --out speech.mp3
+```
+
+[Listen to the real Persian Piper recording](docs/samples/persian-piper.mp3) · [Offline setup](docs/piper_setup.md) · [Measured benchmark](docs/benchmark-persian.md)
+
+![Waveform computed from the Persian Piper MP3 sample](docs/media/persian-sample-waveform.png)
+
+*Waveform generated from the included audio file; it is not a quality score.*
 
 | Engine | Network | Notes |
 | --- | --- | --- |
@@ -93,7 +104,6 @@ For Docker, `docker compose up -d --build` starts the API and Redis on a local s
 git clone https://github.com/dibbed/TTSKit-multi-engine-tts.git
 cd TTSKit-multi-engine-tts
 python -m pip install -e ".[all,dev]"
-python -m pytest -o addopts= -q checks/
 python -m pytest -o addopts= -q
 ```
 
@@ -114,3 +124,6 @@ Edge and gTTS send text to external services. For private or offline text use Pi
 - [Test notes](tests/README.md)
 
 [License](LICENSE)
+
+
+[Start here: use cases, examples and limitations](docs/START_HERE.md)

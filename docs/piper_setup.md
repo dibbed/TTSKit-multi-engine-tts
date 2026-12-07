@@ -49,7 +49,7 @@ Compose mounts the model directory read-only into the container. The image does 
 
 ## Upgrading an older checkout
 
-Existing tracked voice files were removed from the current source tree. Back up any local voice models before updating an older checkout, then restore them to the ignored model directory or download fresh copies. Historical Git objects remain available in the repository; the change does not rewrite history.
+Existing tracked voice files were removed from the current source tree. Back up any local voice models before updating an older checkout, then restore them to the ignored model directory or download fresh copies. The public Git history was subsequently rewritten to remove the large model blobs. Re-download pinned voices instead of relying on old objects.
 
 If Piper is unavailable, check that the runtime is installed, both files for each voice exist under the configured directory, and the model is compatible with the runtime.
 
