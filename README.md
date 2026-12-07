@@ -24,7 +24,9 @@ ttskit synth "Hello world" --lang en --engine edge --out speech.mp3
 | gTTS | Required | Language availability depends on the provider |
 | Piper | Not required after setup | Optional runtime and separately downloaded voice models |
 
-[Listen to a Persian Piper sample](docs/samples/persian-piper.mp3) · [Measured benchmark](docs/benchmark-persian.md)
+[Fresh offline Persian recording (7.198 s)](docs/media/persian-offline-demo.mp3) · [Measured benchmark](docs/benchmark-persian.md)
+
+The fresh recording was generated with the published 1.1.4 SDK and the checksum-verified Persian Piper voice, without online fallback. It is an audio sample, not a listening-test score.
 
 [GitHub Releases](https://github.com/dibbed/TTSKit-multi-engine-tts/releases/latest) · [PyPI](https://pypi.org/project/ttskit-multi-engine/)
 

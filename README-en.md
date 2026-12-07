@@ -127,3 +127,6 @@ Edge and gTTS send text to external services. For private or offline text use Pi
 
 
 [Start here: use cases, examples and limitations](docs/START_HERE.md)
+
+
+[Fresh offline Persian recording / نمونه جدید صدای آفلاین فارسی](docs/media/persian-offline-demo.mp3)
