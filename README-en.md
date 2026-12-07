@@ -15,6 +15,8 @@ TTSKit is a Python speech synthesis toolkit with a common interface for Edge TTS
 
 [Listen to a Persian Piper sample](docs/samples/persian-piper.mp3) · [Measured benchmark](docs/benchmark-persian.md)
 
+[GitHub Releases](https://github.com/dibbed/TTSKit-multi-engine-tts/releases/latest) · [PyPI](https://pypi.org/project/ttskit-multi-engine/)
+
 ## Install
 
 Install the official [PyPI distribution](https://pypi.org/project/ttskit-multi-engine/). The Python import and CLI remain `ttskit`. The bare PyPI name `ttskit` belongs to an unrelated project. Use a fresh virtual environment when migrating from older release wheels.
@@ -29,6 +31,24 @@ ttskit --help
 For offline synthesis: `python -m pip install "ttskit-multi-engine[piper]"` and follow the [Piper setup guide](docs/piper_setup.md). Voice weights are not bundled.
 
 The base install is for the SDK and CLI. Use `python -m pip install "ttskit-multi-engine[api]"` for the HTTP API. The extras `aiogram`, `pyrogram`, `telethon`, and `telebot` install the bot adapters; `audio` enables advanced processing and `redis` adds Redis support. Install `ttskit-multi-engine[all]` for the complete runtime.
+
+## Offline synthesis
+
+```sh
+python -m pip install "ttskit-multi-engine[piper]"
+python -m ttskit.model_store download fa_IR-amir-medium
+python -m ttskit.model_store verify fa_IR-amir-medium
+ttskit synth "سلام دنیا" --lang fa --engine piper --out speech.wav
+```
+
+Voice downloads use pinned revisions, sizes and SHA-256 checksums. Explicit SDK Piper requests do not fall back to online providers after a failure. See the [Piper setup guide](docs/piper_setup.md) for configuration.
+
+## Engineering highlights
+
+- Lightweight core distribution with optional extras and separately managed voice weights.
+- Configurable API authentication, voice- and format-aware caching, and atomic disk-cache writes.
+- Python 3.11/3.12 CI, Docker smoke checks, and verified release artifacts.
+- [Reproducible Persian benchmark](docs/benchmark-persian.md) and [verification notes](docs/verification.md); results are specific to the measured environment.
 
 ## Python and CLI
 
@@ -50,6 +70,7 @@ The async API is available as `synth_async`. See [examples](examples/) for addit
 ## API and Telegram
 
 ```sh
+python -m pip install "ttskit-multi-engine[api]"
 ttskit api --host 127.0.0.1 --port 8080
 ```
 
@@ -58,6 +79,7 @@ Open http://127.0.0.1:8080/docs for the live OpenAPI schema. The synthesis endpo
 Copy `.env.example` to `.env` and configure only the settings you need. For the Telegram bot, set `BOT_TOKEN`, then run:
 
 ```sh
+python -m pip install "ttskit-multi-engine[aiogram]"
 ttskit start --adapter aiogram
 ```
 
@@ -68,7 +90,10 @@ For Docker, `docker compose up -d --build` starts the API and Redis on a local s
 ## Tests and limitations
 
 ```sh
+git clone https://github.com/dibbed/TTSKit-multi-engine-tts.git
+cd TTSKit-multi-engine-tts
 python -m pip install -e ".[all,dev]"
+python -m pytest -o addopts= -q checks/
 python -m pytest -o addopts= -q
 ```
 

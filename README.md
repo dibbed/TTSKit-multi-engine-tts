@@ -15,6 +15,8 @@
 
 [نمونه صوت فارسی Piper](docs/samples/persian-piper.mp3) · [بنچمارک واقعی](docs/benchmark-persian.md)
 
+[GitHub Releases](https://github.com/dibbed/TTSKit-multi-engine-tts/releases/latest) · [PyPI](https://pypi.org/project/ttskit-multi-engine/)
+
 ## نصب
 
 بسته رسمی از [PyPI](https://pypi.org/project/ttskit-multi-engine/) قابل نصب است. نام import و فرمان همچنان `ttskit` است. نام ساده `ttskit` در PyPI به پروژه دیگری تعلق دارد. برای مهاجرت از Wheel قدیمی از محیط مجازی تازه استفاده کنید.
@@ -29,6 +31,24 @@ ttskit --help
 برای حالت آفلاین، با دستور `python -m pip install "ttskit-multi-engine[piper]"` موتور Piper را نصب کنید و [راهنمای مدل‌ها](docs/piper_setup.md) را بخوانید. مدل‌های صوتی دیگر داخل مخزن یا بسته پایتون قرار ندارند.
 
 نصب پایه برای SDK و CLI است. افزونه‌های `api`، `aiogram`، `pyrogram`، `telethon`، `telebot`، `audio` و `redis` با نام بسته اصلی قابل نصب هستند. نصب کامل: `python -m pip install "ttskit-multi-engine[all]"`.
+
+## تولید صوت آفلاین
+
+```sh
+python -m pip install "ttskit-multi-engine[piper]"
+python -m ttskit.model_store download fa_IR-amir-medium
+python -m ttskit.model_store verify fa_IR-amir-medium
+ttskit synth "سلام دنیا" --lang fa --engine piper --out speech.wav
+```
+
+دانلود مدل‌ها با نسخه ثابت، اندازه و SHA-256 کنترل می‌شود. در درخواست صریح Piper، SDK در صورت شکست به سرویس آنلاین منتقل نمی‌شود. برای جزئیات [راهنمای Piper](docs/piper_setup.md) را ببینید.
+
+## ویژگی‌های مهندسی
+
+- بسته سبک با افزونه‌های اختیاری و مدل‌های خارج از مخزن.
+- احراز هویت API در صورت فعال بودن، کش تفکیک‌شده براساس صدا و فرمت و نوشتن اتمیک فایل‌های کش.
+- آزمون CI در Python 3.11 و 3.12، Docker و اعتبارسنجی بسته‌های انتشار.
+- [بنچمارک فارسی قابل تکرار](docs/benchmark-persian.md) و [گزارش اعتبارسنجی](docs/verification.md)؛ نتایج وابسته به سخت‌افزار و نسخه‌اند.
 
 ## نمونه استفاده
 
@@ -50,6 +70,7 @@ ttskit voices --help
 ## API و ربات تلگرام
 
 ```sh
+python -m pip install "ttskit-multi-engine[api]"
 ttskit api --host 127.0.0.1 --port 8080
 ```
 
@@ -58,6 +79,7 @@ ttskit api --host 127.0.0.1 --port 8080
 برای ربات تلگرام، از `.env.example` یک فایل `.env` بسازید، مقدار `BOT_TOKEN` را تنظیم کنید و اجرا کنید:
 
 ```sh
+python -m pip install "ttskit-multi-engine[aiogram]"
 ttskit start --adapter aiogram
 ```
 
@@ -68,7 +90,10 @@ ttskit start --adapter aiogram
 ## تست و محدودیت‌ها
 
 ```sh
+git clone https://github.com/dibbed/TTSKit-multi-engine-tts.git
+cd TTSKit-multi-engine-tts
 python -m pip install -e ".[all,dev]"
+python -m pytest -o addopts= -q checks/
 python -m pytest -o addopts= -q
 ```
 
