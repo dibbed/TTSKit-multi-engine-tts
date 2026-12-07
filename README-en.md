@@ -60,7 +60,7 @@ ttskit start --adapter aiogram
 
 Supported adapters include aiogram, Pyrogram, Telethon and pyTelegramBotAPI. Some require additional Telegram credentials.
 
-For Docker, `docker compose up -d --build` starts the API and Redis on a local setup. The bot is opt-in: `docker compose --profile bot up -d` (requires a valid token). See the [Piper guide](docs/piper_setup.md) for local voice mounts.
+For Docker, `docker compose up -d --build` starts the API and Redis on a local setup. The API is available at http://127.0.0.1:8081. The bot is opt-in: `docker compose --profile bot up -d` (requires a valid token). See the [Piper guide](docs/piper_setup.md) for local voice mounts.
 
 ## Tests and limitations
 
@@ -69,7 +69,7 @@ python -m pip install -e ".[all,dev]"
 python -m pytest -o addopts= -q
 ```
 
-The [Actions runs](https://github.com/dibbed/TTSKit-multi-engine-tts/actions) report actual CI status. The existing suite includes mocked tests; passing them does not establish live provider availability or production throughput. Real provider checks require separate credentials/network or downloaded models.
+The [Actions runs](https://github.com/dibbed/TTSKit-multi-engine-tts/actions) report actual CI status. Use the CI workflow's optional Piper smoke run for an actual upstream voice. The existing suite includes mocked tests; passing them does not establish live provider availability or production throughput. Real provider checks require separate credentials/network or downloaded models.
 
 Edge and gTTS send text to external services. For private or offline text use Piper with cloud fallback disabled. API authentication is disabled by default for local development; enable authentication and configure credentials before exposing it beyond localhost. The code is MIT-licensed; third-party models and services have separate terms.
 

@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      piper_smoke:
+        description: Download one upstream voice and test real offline synthesis
+        type: boolean
+        default: false
+  workflow_call:
 
 permissions:
   contents: read
@@ -72,8 +78,39 @@ jobs:
           python -m pip install dist/*.whl
           python -m pip check
           ttskit --help
+          ttskit-bot --help
       - name: Upload distributions
         uses: actions/upload-artifact@v4
         with:
           name: distributions
           path: dist/
+
+  piper-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.piper_smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install offline runtime
+        run: python -m pip install ".[piper]"
+      - name: Fetch upstream voice
+        run: python -m piper.download_voices --data-dir models/piper en_US-lessac-medium
+      - name: Synthesize without mocks
+        run: |
+          python - <<'PY'
+          import asyncio
+          import io
+          import wave
+          from ttskit.engines.piper_engine import PiperEngine
+
+          engine = PiperEngine(model_path="models/piper", default_lang="en")
+          assert engine.is_available()
+          data = asyncio.run(engine.synth_async("Hello from TTSKit", lang="en", output_format="wav"))
+          with wave.open(io.BytesIO(data), "rb") as audio:
+              assert audio.getnframes() > 0
+              assert audio.getframerate() > 0
+              assert audio.getnchannels() == 1
+          PY

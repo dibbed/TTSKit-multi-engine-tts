@@ -115,7 +115,7 @@ tts = [
 
 [project.scripts]
 ttskit = "ttskit_cli.main:app"
-ttskit-bot = "ttskit_cli.main:main"
+ttskit-bot = "ttskit_cli.main:bot_main"
 
 [tool.setuptools.packages.find]
 where = ["."]

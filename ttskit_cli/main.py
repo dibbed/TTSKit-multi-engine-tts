@@ -234,8 +234,8 @@ def synth(
 
     Notes:
         Examples:
-            tts synth --text "سلام" --lang fa --engine edge --voice fa-IR --rate +10% --pitch -1st --out voice.ogg
-            tts synth --text "Hello world" --lang en --out hello.ogg
+            ttskit synth "سلام" --lang fa --engine edge --voice fa-IR --rate +10% --pitch -1st --out voice.ogg
+            ttskit synth "Hello world" --lang en --out hello.ogg
 
         Output format is inferred from the file extension or defaults to OGG.
         Errors during synthesis are caught and reported via typer.echo to stderr.
@@ -1161,6 +1161,11 @@ def _detect_language(text: str) -> str:
         return "ar"
     else:
         return "en"
+
+
+def bot_main() -> None:
+    """Start the bot using the dedicated console entry point."""
+    app(args=["start", *sys.argv[1:]], prog_name="ttskit-bot")
 
 
 if __name__ == "__main__":

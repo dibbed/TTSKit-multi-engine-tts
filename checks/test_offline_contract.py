@@ -45,3 +45,14 @@ def test_piper_conversion_fails_if_ffmpeg_is_unavailable():
     with patch("ttskit.utils.audio.check_ffmpeg_available", return_value=False):
         with pytest.raises(RuntimeError, match="FFmpeg"):
             PiperEngine._convert_wav(b"RIFF", "mp3")
+
+
+def test_factory_uses_configured_local_model_directory(tmp_path):
+    from ttskit.engines.factory import EngineFactory
+
+    factory = EngineFactory()
+    runtime = Mock()
+    factory.engine_classes["piper"] = runtime
+    with patch("ttskit.config.settings", SimpleNamespace(piper_model_path=str(tmp_path), piper_use_cuda=False)):
+        factory.get_engine("piper")
+    runtime.assert_called_once_with(model_path=str(tmp_path), use_cuda=False)

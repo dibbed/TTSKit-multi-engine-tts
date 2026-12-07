@@ -60,7 +60,7 @@ ttskit start --adapter aiogram
 
 آداپترهای aiogram، Pyrogram، Telethon و pyTelegramBotAPI پشتیبانی می‌شوند. بعضی از آن‌ها به مشخصات تکمیلی تلگرام نیاز دارند.
 
-برای اجرای محلی API و Redis با Docker از `docker compose up -d --build` استفاده کنید. اجرای ربات اختیاری است: `docker compose --profile bot up -d`.
+برای اجرای محلی API و Redis با Docker از `docker compose up -d --build` استفاده کنید. آدرس API برابر http://127.0.0.1:8081 است. اجرای ربات اختیاری است: `docker compose --profile bot up -d`.
 
 ## تست و محدودیت‌ها
 
@@ -69,7 +69,7 @@ python -m pip install -e ".[all,dev]"
 python -m pytest -o addopts= -q
 ```
 
-نتایج واقعی CI در [GitHub Actions](https://github.com/dibbed/TTSKit-multi-engine-tts/actions) قابل مشاهده هستند. بخش‌هایی از تست‌ها از Mock استفاده می‌کنند و موفقیت آن‌ها به معنی تأیید پایداری سرویس‌های آنلاین یا عملکرد تحت بار واقعی نیست.
+نتایج واقعی CI در [GitHub Actions](https://github.com/dibbed/TTSKit-multi-engine-tts/actions) قابل مشاهده هستند. تست واقعی Piper از گزینه اختیاری اجرای دستی CI در دسترس است. بخش‌هایی از تست‌ها از Mock استفاده می‌کنند و موفقیت آن‌ها به معنی تأیید پایداری سرویس‌های آنلاین یا عملکرد تحت بار واقعی نیست.
 
 موتورهای آنلاین متن را به سرویس خارجی ارسال می‌کنند. برای استفاده خصوصی و آفلاین از Piper همراه با غیرفعال‌کردن fallback آنلاین استفاده کنید. احراز هویت API برای توسعه محلی به‌صورت پیش‌فرض غیرفعال است؛ پیش از انتشار عمومی آن را فعال کنید. مجوز MIT مربوط به کد پروژه است، نه لزوماً مدل‌های صوتی یا سرویس‌های خارجی.
 

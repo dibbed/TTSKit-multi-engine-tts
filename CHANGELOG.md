@@ -16,3 +16,8 @@
 - Add isolated regression checks for the offline synthesis contract.
 - Install SQLAlchemy's asyncio extra to ensure greenlet is present on fresh environments.
 - Test voice discovery, validation and availability with isolated local fixtures rather than bundled weights.
+- Separate audio processing cold-start measurements from steady-state timing without relaxing thresholds.
+- Repair the dedicated bot entry point and Makefile API/container commands.
+- Use configured Piper paths for direct factory requests.
+- Add an optional real-voice smoke check and a gated draft-release workflow.
+- Remove unused README/changelog generator scripts.

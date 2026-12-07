@@ -75,27 +75,27 @@ run-bot: ## Run the Telegram bot
 	python -m ttskit_cli.main start
 
 run-api: ## Run the REST API
-	python -m ttskit.api.app
+	python -m ttskit_cli.main api
 
 run-examples: ## Run example scripts
 	python examples/01_basic.py
 	python examples/02_fastapi.py
 	python examples/03_batch.py
 
-docs: ## Generate documentation
-	cd docs && make html
+docs: ## Locate project documentation
+	@echo 'Documentation: README.md, README-en.md, docs/'
 
 docker-build: ## Build Docker image
 	docker build -t ttskit:latest .
 
 docker-run: ## Run Docker container
-	docker run -p 8000:8000 --env-file .env ttskit:latest
+	docker run --env-file .env -p 127.0.0.1:8080:8080 ttskit:latest ttskit api --host 0.0.0.0 --port 8080
 
 docker-compose-up: ## Start with docker-compose
-	docker-compose up -d
+	docker compose up -d
 
 docker-compose-down: ## Stop docker-compose
-	docker-compose down
+	docker compose down
 
 setup: ## Setup TTSKit system (database, migrations, tests)
 	python -m ttskit_cli.main setup

@@ -344,9 +344,12 @@ class EngineFactory:
         try:
             engine_kwargs = {}
             if name == "piper":
-                for key in ["model_path", "use_cuda", "use_mps"]:
-                    if key in kwargs:
-                        engine_kwargs[key] = kwargs[key]
+                from ..config import settings
+
+                engine_kwargs = {
+                    "model_path": kwargs.get("model_path", settings.piper_model_path),
+                    "use_cuda": kwargs.get("use_cuda", settings.piper_use_cuda),
+                }
             elif name in ["gtts", "edge"]:
                 for key, value in kwargs.items():
                     if key not in ["model_path", "use_cuda", "use_mps"]:

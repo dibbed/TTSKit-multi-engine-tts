@@ -361,18 +361,18 @@ class TestPerformance:
         durations = {}
 
         for operation_name, options in operations:
-            start_time = time.time()
-            try:
-                result = await pipeline.process_audio(wav_data, **options)
-                duration = time.time() - start_time
-                durations[operation_name] = duration
+            # Report cold-start cost separately from steady-state processing.
+            cold_start = time.perf_counter()
+            warmup = await pipeline.process_audio(wav_data, **options)
+            assert len(warmup) > 0, f"{operation_name} warmup returned no audio"
+            print(f"{operation_name} cold: {time.perf_counter() - cold_start:.3f}s")
 
-                assert len(result) > 0, f"{operation_name} should produce audio data"
+            start_time = time.perf_counter()
+            result = await pipeline.process_audio(wav_data, **options)
+            durations[operation_name] = time.perf_counter() - start_time
+            assert len(result) > 0, f"{operation_name} should produce audio data"
 
-            except Exception as e:
-                pytest.skip(f"Audio pipeline operation {operation_name} failed: {e}")
-
-        print("\nAudio Pipeline Performance:")
+        print("\nAudio Pipeline Performance (warm):")
         for operation, duration in durations.items():
             print(f"{operation}: {duration:.3f}s")
 
