@@ -12,9 +12,11 @@
 | gTTS | دارد | زبان‌ها وابسته به سرویس ارائه‌دهنده |
 | Piper | پس از نصب مدل ندارد | موتور اختیاری و مدل‌های محلی |
 
+[نمونه صوت فارسی Piper](docs/samples/persian-piper.mp3) · [بنچمارک واقعی](docs/benchmark-persian.md)
+
 ## نصب
 
-نام بسته برای انتشار `dibbed-ttskit` است و نام import و فرمان همچنان `ttskit` باقی می‌ماند. نام `ttskit` در PyPI متعلق به پروژه دیگری است. فعلاً از مخزن GitHub یا [فایل Wheel انتشار رسمی](https://github.com/dibbed/TTSKit-multi-engine-tts/releases/latest) نصب کنید. انتشار در PyPI به تنظیم Trusted Publisher توسط نگه‌دارنده نیاز دارد. برای مهاجرت از Wheel قدیمی از محیط مجازی تازه استفاده کنید.
+نام بسته برای انتشار `ttskit-multi-engine` است و نام import و فرمان همچنان `ttskit` باقی می‌ماند. نام `ttskit` در PyPI متعلق به پروژه دیگری است. فعلاً از مخزن GitHub یا [فایل Wheel انتشار رسمی](https://github.com/dibbed/TTSKit-multi-engine-tts/releases/latest) نصب کنید. انتشار در PyPI به تنظیم Trusted Publisher توسط نگه‌دارنده نیاز دارد. برای مهاجرت از Wheel قدیمی از محیط مجازی تازه استفاده کنید.
 
 پایتون ۳.۱۱ یا جدیدتر و FFmpeg برای تبدیل فرمت صدا لازم است.
 

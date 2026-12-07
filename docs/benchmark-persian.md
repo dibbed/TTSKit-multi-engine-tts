@@ -47,3 +47,7 @@ Do not compare cloud and offline timings without describing connectivity.
 ## Online provider smoke check
 
 On the same Windows machine, one synthetic Persian sentence was synthesized by Edge TTS in 1.905 s (3.384 s of audio, 20,304 bytes). This is one network-dependent observation, not a statistically comparable benchmark. The installed gTTS language catalog did not include Persian, so no Persian gTTS request was sent. All four pinned Piper voices passed checksum verification and produced non-empty WAV audio at their expected sample rates.
+
+## Audio example
+
+[Listen to a generated Persian MP3 sample](samples/persian-piper.mp3) from the benchmark's short sentence: «سلام دنیا، امروز حال شما چطور است؟». The sample is synthetic speech, not a human recording or a quality rating. It uses the pinned fa_IR-amir-medium model and contains no model weights.

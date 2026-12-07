@@ -44,7 +44,7 @@ jobs:
           assert release["tagName"] == tag
           assert not release["isDraft"] and not release["isPrerelease"]
           version = tag[1:]
-          expected = {f"dibbed_ttskit-{version}-py3-none-any.whl", f"dibbed_ttskit-{version}.tar.gz"}
+          expected = {f"ttskit_multi_engine-{version}-py3-none-any.whl", f"ttskit_multi_engine-{version}.tar.gz"}
           assets = release["assets"]
           assert {item["name"] for item in assets} == expected
           assert all(item.get("digest", "").startswith("sha256:") for item in assets)

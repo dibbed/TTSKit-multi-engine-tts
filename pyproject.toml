@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dibbed-ttskit"
+name = "ttskit-multi-engine"
 version = "1.1.1"
 description = "Multi-engine speech synthesis library, CLI, FastAPI service, and Telegram bot"
 readme = "README.md"
