@@ -10,3 +10,7 @@
 - Build Docker images from package metadata, without voice weights or a network-dependent health check.
 - Fix the Compose bot command; isolate Redis and bind the development API to localhost.
 - Remove active placeholder credentials from the environment example.
+- Declare psutil as a runtime dependency so a fresh wheel can import the CLI.
+- Keep explicit Piper requests local on failure and honor disabled SDK fallback.
+- Correct Piper output format handling, WAV sample rates, and speech-rate scaling.
+- Add isolated regression checks for the offline synthesis contract.

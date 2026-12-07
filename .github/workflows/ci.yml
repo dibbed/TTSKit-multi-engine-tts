@@ -38,6 +38,8 @@ jobs:
         run: |
           python -m pip check
           python -m compileall -q ttskit ttskit_cli tests
+      - name: Offline contract regression checks
+        run: python -m pytest -o addopts= -q checks/
       - name: Test suite
         run: python -m pytest -o addopts= -q -ra --cov=ttskit --cov-report=term-missing --cov-report=xml --junitxml=junit.xml
       - name: Upload test reports

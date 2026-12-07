@@ -28,7 +28,7 @@ TTS_POLICY_AR=piper
 FALLBACK_ENABLED=false
 ```
 
-For offline-only operation, explicitly select Piper and disable fallback to network engines. Use the appropriate voice for the language.
+For offline-only operation, explicitly select Piper and disable fallback to network engines. The SDK rejects a failed explicit Piper request rather than trying a cloud engine. Use the appropriate voice for the language.
 
 ```sh
 ttskit synth "سلام دنیا" --lang fa --engine piper --out speech.wav

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .config import settings
 from .engines.factory import factory as engine_factory
 from .engines.registry import registry as engine_registry
 from .engines.smart_router import SmartRouter
@@ -206,6 +207,7 @@ class TTS:
         try:
             import inspect
 
+            is_piper = engine.__class__.__name__ == "PiperEngine"
             sig = inspect.signature(engine.synth_async)
             if "output_format" in sig.parameters:
                 audio_data = await engine.synth_async(
@@ -214,7 +216,7 @@ class TTS:
                     voice=config.voice,
                     rate=config.rate,
                     pitch=config.pitch,
-                    output_format=config.output_format,
+                    output_format="wav" if is_piper else config.output_format,
                 )
             else:
                 audio_data = await engine.synth_async(
@@ -225,9 +227,7 @@ class TTS:
                     pitch=config.pitch,
                 )
 
-            input_format = "mp3"
-            if engine.__class__.__name__ == "PiperEngine":
-                input_format = "wav"
+            input_format = "wav" if is_piper else "mp3"
 
             processed_audio = await audio_manager.process_audio(
                 audio_data,
@@ -248,6 +248,9 @@ class TTS:
 
         except Exception as e:
             logger.error(f"Engine {engine.__class__.__name__} failed: {e}")
+            # Explicitly selecting the local engine must never send text to a cloud provider.
+            if config.engine == "piper" or not settings.fallback_enabled:
+                raise TTSKitEngineError("Synthesis failed; fallback disabled", config.engine) from e
             try:
                 return await self._try_fallback_engines(config)
             except AllEnginesFailedError:
@@ -311,7 +314,7 @@ class TTS:
 
                 processed_audio = await audio_manager.process_audio(
                     audio_data,
-                    input_format="mp3",
+                    input_format="wav" if engine.__class__.__name__ == "PiperEngine" else "mp3",
                     output_format=config.output_format,
                     sample_rate=48000,
                     channels=1,
@@ -338,6 +341,9 @@ class TTS:
         import hashlib
 
         key_data = f"{config.text}|{config.lang}|{config.voice}|{config.engine}|{config.rate}|{config.pitch}|{config.output_format}"
+        # Do not reuse historical cache entries which might have used cloud fallback.
+        if config.engine == "piper" or not settings.fallback_enabled:
+            key_data += "|strict-engine-v1"
         return hashlib.sha256(key_data.encode()).hexdigest()
 
     def _bytes_to_audio_out(self, audio_data: bytes, format: str) -> AudioOut:

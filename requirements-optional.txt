@@ -13,7 +13,6 @@ numpy>=1.24.0
 redis>=4.0.0
 
 # Monitoring
-psutil>=5.8.0
 prometheus-client>=0.17.0
 
 # TTS package (separate due to installation issues)

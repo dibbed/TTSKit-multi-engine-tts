@@ -162,25 +162,26 @@ class PiperEngine(TTSEngine):
             None, self._synth_sync_to_bytes, text, voice_name, rate, pitch
         )
 
-        # If output format is WAV, return as-is (already has WAV header)
-        if output_format.lower() == "wav":
+        output_format = output_format.lower()
+        if output_format == "wav":
             return audio_data
+        return await asyncio.to_thread(self._convert_wav, audio_data, output_format)
 
-        # For other formats, convert if FFmpeg is available
-        try:
-            from pydub import AudioSegment
+    @staticmethod
+    def _convert_wav(audio_data: bytes, output_format: str) -> bytes:
+        """Convert WAV bytes without silently returning a mislabeled format."""
+        from pydub import AudioSegment
 
-            from ..utils.audio import check_ffmpeg_available
+        from ..utils.audio import check_ffmpeg_available
 
-            if check_ffmpeg_available():
-                segment = AudioSegment.from_wav(io.BytesIO(audio_data))
-                out_buffer = io.BytesIO()
-                segment.export(out_buffer, format=output_format.lower())
-                return out_buffer.getvalue()
-        except Exception as e:
-            logger.debug("Format conversion to %s failed: %s", output_format, e)
-
-        return audio_data
+        if output_format not in {"mp3", "ogg"}:
+            raise ValueError(f"Unsupported audio format: {output_format}")
+        if not check_ffmpeg_available():
+            raise RuntimeError("FFmpeg is required for Piper MP3/OGG conversion")
+        segment = AudioSegment.from_wav(io.BytesIO(audio_data))
+        out_buffer = io.BytesIO()
+        segment.export(out_buffer, format=output_format)
+        return out_buffer.getvalue()
 
     def _find_best_voice(self, lang: str) -> str | None:
         """Find the best voice for a language.
@@ -244,25 +245,12 @@ class PiperEngine(TTSEngine):
         # Generate audio data (now returns WAV format)
         audio_data = self._synth_sync_to_bytes(text, voice_name)
 
-        # Save to temporary MP3 file
+        mp3_data = self._convert_wav(audio_data, "mp3")
         temp_manager = TempFileManager(prefix="piper_")
         td = temp_manager.create_temp_dir()
         mp3_path = os.path.join(td, "synth.mp3")
-
-        try:
-            from pydub import AudioSegment
-
-            from ..utils.audio import check_ffmpeg_available
-
-            if check_ffmpeg_available():
-                segment = AudioSegment.from_wav(io.BytesIO(audio_data))
-                segment.export(mp3_path, format="mp3")
-                return mp3_path
-        except Exception as e:
-            logger.debug("Piper WAV-to-MP3 conversion fallback: %s", e)
-
         with open(mp3_path, "wb") as f:
-            f.write(audio_data)
+            f.write(mp3_data)
 
         return mp3_path
 
@@ -282,10 +270,12 @@ class PiperEngine(TTSEngine):
         """
         voice = self.voices[voice_name]
 
-        # Create synthesis config
+        if rate <= 0:
+            raise ValueError("Rate must be positive")
+        # Piper length_scale represents duration, the inverse of speech speed.
         syn_config = SynthesisConfig(
             volume=0.8,
-            length_scale=rate,
+            length_scale=1.0 / rate,
             noise_scale=0.8,
             noise_w_scale=0.9,
             normalize_audio=True,
@@ -300,9 +290,10 @@ class PiperEngine(TTSEngine):
         raw_audio_data = b"".join(audio_chunks)
 
         # Convert to WAV format with proper header
-        return self._raw_audio_to_wav(raw_audio_data)
+        sample_rate = voice.config.sample_rate
+        return self._raw_audio_to_wav(raw_audio_data, sample_rate)
 
-    def _raw_audio_to_wav(self, raw_audio_data: bytes) -> bytes:
+    def _raw_audio_to_wav(self, raw_audio_data: bytes, sample_rate: int = 22050) -> bytes:
         """Convert raw audio data to WAV format with proper header.
 
         Args:
@@ -314,8 +305,7 @@ class PiperEngine(TTSEngine):
         import io
         import wave
 
-        # WAV parameters (Piper default)
-        sample_rate = 22050
+        # Mono 16-bit PCM from the voice model.
         channels = 1
         bits_per_sample = 16
 
