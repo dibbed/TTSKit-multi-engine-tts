@@ -144,3 +144,4 @@ Maintained by **Ali Khalili (Dibbed / ItsDibbed)**.
 - [Official website and profile](https://dibbed.github.io/about/)
 - [GitHub profile](https://github.com/dibbed)
 - [LinkedIn](https://www.linkedin.com/in/itsdibbed/)
+- [Telegram](https://t.me/dibbed)
