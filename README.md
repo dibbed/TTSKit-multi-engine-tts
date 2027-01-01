@@ -136,3 +136,11 @@ Edge and gTTS send text to external services. For private or offline text use Pi
 [Measured three-engine comparison](docs/benchmark-engines.md) · [Evaluation corpus and local playground](docs/quality-evaluation.md) · [Proposed blinded listening study (not conducted)](docs/listening-study.md). The source candidate includes 70 real buffered synthesis observations; gTTS does not support Persian in the tested version. No independent listening ratings have been collected.
 
 Native streaming: [SDK example and measurements](docs/quality-evaluation.md#native-streaming-api-no-cache-or-automatic-fallback) · [Voice and output rights](docs/voice-rights.md).
+
+## Maintainer
+
+Maintained by **Ali Khalili (Dibbed / ItsDibbed)**.
+
+- [Official website and profile](https://dibbed.github.io/about/)
+- [GitHub profile](https://github.com/dibbed)
+- [LinkedIn](https://www.linkedin.com/in/itsdibbed/)
