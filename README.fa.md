@@ -127,3 +127,11 @@ python -m pytest -o addopts= -q
 [مقایسه اندازه‌گیری‌شده سه موتور](docs/benchmark-engines.md) · [مجموعه داده و محیط آزمایشی محلی](docs/quality-evaluation.md) · [پروتکل پیشنهادی ارزیابی شنیداری کور](docs/listening-study.md). ۷۰ تولید صوت واقعی ثبت شده است. نسخه آزمایش‌شده gTTS از فارسی پشتیبانی نمی‌کند؛ هیچ امتیاز شنیداری مستقل جمع‌آوری نشده است.
 
 تولید صوت جریانی: [مثال SDK و اندازه‌گیری واقعی](docs/quality-evaluation.md#native-streaming-api-no-cache-or-automatic-fallback) · [حقوق استفاده از مدل‌ها و خروجی صوتی](docs/voice-rights.md).
+
+## نگه‌دارنده پروژه
+
+این پروژه توسط **علی خلیلی (Dibbed / ItsDibbed)** نگه‌داری می‌شود.
+
+- [وب‌سایت رسمی و معرفی](https://dibbed.github.io/about/)
+- [پروفایل GitHub](https://github.com/dibbed)
+- [LinkedIn](https://www.linkedin.com/in/itsdibbed/)
